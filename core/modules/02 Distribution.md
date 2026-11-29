@@ -4,7 +4,7 @@
 - Concern: How the masters reach each root: bundles, manifests, synchronization checkpoints and the distribution register
 - Applies to: all roots
 - Set: Sagelines
-- Last changed: 2026-11-23-R26
+- Last changed: 2026-11-29-R58
 - Depends on: G00, G01
 
 ## Scope
@@ -19,7 +19,7 @@ This module governs the generated copies of the set that onboarded roots hold an
 
 ## Synchronization checkpoints
 
-**G02-05** After any master change, the editing agent regenerates the bundle in every onboarded root before calling distribution complete.
+**G02-05** After a master change, use the distribution register to identify bundles whose parts or manifest would change, disregarding generation time and agent. Regenerate those bundles and populate any new or relocated destinations. Verify coverage before reporting distribution complete.
 
 **G02-06** Before each run, the executing agent compares the bundle manifest with the current core and configuration masters, regenerates a stale bundle in place, and records the check. Compare full text by hash, not a version or revision label; never infer freshness from the version, filenames or a previous run.
 

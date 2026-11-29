@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-29-R57
+- Last changed: 2026-11-29-R58
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v11.28 / 2026-11-29-R58** (Minor)
+Self-integrity audit 34, SIA-02. G02-05 selects the registered destinations whose bundle parts or manifest would change and also covers new or relocated destinations. A change confined to one personal configuration refreshes its own bundle. Common changes still reach every affected root. Module changed: G02.
 
 **v11.27 / 2026-11-29-R57** (Minor)
 Self-integrity audit 34, SIA-01. The bundle builder checks the personal revision header against the last recorded decision, detects duplicate markers and unrecorded sequence breaks, and accepts a documented historical break. The original revision identifiers remain intact. The personal template explains the reconciliation format. Regression controls cover matching and mismatched histories.
