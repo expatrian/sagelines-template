@@ -44,6 +44,31 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(output.read_bytes(), b'short')
         self.assertTrue(os.path.samestat(original, output.stat()))
 
+    def test_separate_personal_staging_output(self):
+        core, env, stage = (self.folder / name for name in ('core', 'config', 'stage'))
+        for folder in (core, env, stage):
+            folder.mkdir()
+        ids = self.folder / 'ids.json'
+        ids.write_text('{}')
+        target = stage / 'personal.md'
+        write_bundle(target, 'staged bundle', core, env, ids)
+        self.assertEqual(target.read_text(), 'staged bundle')
+        with self.assertRaisesRegex(ValueError, 'existing Personal.md'):
+            write_bundle(target, 'replacement', core, env, ids)
+        for folder in (core, env, self.folder / '90 Agent Records' / 'Guidelines'):
+            folder.mkdir(parents=True, exist_ok=True)
+            reserved = folder / 'Personal.md'
+            with self.assertRaisesRegex(ValueError, 'source location'):
+                write_bundle(reserved, 'replacement', core, env, ids)
+            self.assertFalse(reserved.exists())
+        original = self.folder / 'Personal.md'
+        original.write_text('private source')
+        alias = stage / 'other.md'
+        os.link(original, alias)
+        with self.assertRaisesRegex(ValueError, 'aliases'):
+            write_bundle(alias, 'replacement', core, env, ids)
+        self.assertEqual(original.read_text(), 'private source')
+
     def check_bundle_link(self, make_link):
         source = self.folder / 'ids.json'
         source.write_text('{}', encoding='utf-8')

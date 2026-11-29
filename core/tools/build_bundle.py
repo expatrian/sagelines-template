@@ -246,8 +246,16 @@ def write_bundle(output, text, core, env, idfile, personal=None):
         inputs.append(Path(personal))
 
     target = Path(output).resolve()
-    if target.name.casefold() == 'personal.md':
-        raise ValueError('bundle output cannot be Personal.md')
+    personal_name = target.name.casefold() == 'personal.md' or Path(output).name.casefold() == 'personal.md'
+    flags = os.O_CREAT | os.O_WRONLY
+    if personal_name:
+        in_guidelines = target.parent.name == 'Guidelines' and target.parent.parent.name == '90 Agent Records'
+        beside_personal = personal is not None and target.parent == Path(personal).resolve().parent
+        if (target.is_relative_to(core.resolve()) or target.is_relative_to(Path(env).resolve())
+                or in_guidelines or beside_personal):
+            raise ValueError('bundle output cannot be Personal.md in a source location')
+        # Claim only a new staging file. Never open an existing personal source for writing.
+        flags |= os.O_EXCL
     protected = {}
     for source in inputs:
         if target == source.resolve():
@@ -259,12 +267,21 @@ def write_bundle(output, text, core, env, idfile, personal=None):
         protected[stat.st_dev, stat.st_ino] = source
 
     # Test the identity of the open file before changing its bytes. This also catches hard links.
-    descriptor = os.open(output, os.O_CREAT | os.O_WRONLY, 0o666)
+    try:
+        descriptor = os.open(output, flags, 0o666)
+    except FileExistsError as error:
+        raise ValueError('bundle output cannot replace an existing Personal.md') from error
     with os.fdopen(descriptor, 'w', encoding='utf-8', newline='') as destination:
         stat = os.fstat(destination.fileno())
         source = protected.get((stat.st_dev, stat.st_ino))
         if source is not None:
             raise ValueError(f'bundle output aliases {source.name}')
+        if stat.st_nlink > 1:
+            # An unknown hard link can alias a personal master omitted from this build.
+            with open(output, 'rb') as existing:
+                if (not os.path.samestat(stat, os.fstat(existing.fileno()))
+                        or existing.readline(128).rstrip() != b'# Sagelines: root bundle'):
+                    raise ValueError('bundle output aliases an unidentified file')
         destination.write(text)
         destination.flush()
         destination.truncate()

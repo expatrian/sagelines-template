@@ -12,6 +12,6 @@ Open a setup link and paste its prompt into an assistant with access to your cho
 
 **What is shared.** This distribution contains the Sagelines core, startup instructions and two reusable filing policies. [Read the defaults](starters/Policies.md). A new environment copies the defaults once. Each subsequent run uses that owner's Drive masters and local policies. Each personal bundle additionally includes its own Personal.md.
 
-**Updates.** Starter release 1.0.5 includes core v11.28 / 2026-11-29-R58. For a future release, compare the new core and starter defaults with the release you installed. Adopt core revisions through the normal core publication and bundle checks. Review policy changes individually, reconcile them with local edits and record accepted changes in your own ENVLOG.md. The setup tool writes only to a new local directory.
+**Updates.** Starter release 1.0.6 includes core v11.29 / 2026-11-29-R59. For a future release, compare the new core and starter defaults with the release you installed. Adopt core revisions through the normal core publication and bundle checks. Review policy changes individually, reconcile them with local edits and record accepted changes in your own ENVLOG.md. The setup tool writes only to a new local directory.
 
 [Setup and verification](starters/Setup.md) · [Core rules and tools](core/README.md) · [License](LICENSE)
