@@ -1,6 +1,7 @@
 """Regression checks for module headers, catalogue entries and brand language annotations."""
 import csv
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -60,6 +61,37 @@ class ValidatorTests(unittest.TestCase):
 
     def test_bundle_output_hard_link(self):
         self.check_bundle_link(os.link)
+
+    def test_root_account_separation(self):
+        env = (CORE / 'templates' / 'Environment.md').read_text(encoding='utf-8')
+        header = '|---|---|---|---|---|---|---|'
+        orgs = [f'| {tag} | company | Example {tag} | Testland | | None | Example {tag} |'
+                for tag in ('A', 'B')]
+        env = env.replace(header, '\n'.join([header, *orgs]), 1)
+        for name in ('Environment.md', 'Policies.md', 'ENVLOG.md'):
+            source = env if name == 'Environment.md' else (CORE / 'templates' / name).read_text(encoding='utf-8')
+            (self.folder / name).write_text(source.replace('E-<YYYY-MM-DD>-01', 'E-2026-01-15-01'), encoding='utf-8')
+        template = (CORE / 'templates' / 'Roots.md').read_text(encoding='utf-8')
+        template = template.replace('E-<YYYY-MM-DD>-01', 'E-2026-01-15-01')
+        def row(tag, kind, account):
+            url = 'https://drive.google.com'
+            personal = f'{url}/file/d/test-{tag}-personal/view' if kind == 'personal' else ''
+            return (f'| {tag} | {kind} | {account} | {url}/drive/folders/test-{tag}-guidelines '
+                    f'| {url}/file/d/test-{tag}-guide/view | {personal} |')
+        for org_account, personal_account, expect_error in [('shared@example.invalid', 'private@example.invalid', False),
+                                                            ('shared@example.invalid', ' SHARED@example.invalid ', True),
+                                                            ('Drive-A1', 'Drive-a1', False), ('Drive-A1', 'Drive-A1', True)]:
+            rows = [row('A', 'organization', org_account),
+                    row('B', 'organization', org_account), row('P', 'personal', personal_account)]
+            for order in (rows, list(reversed(rows))):
+                with self.subTest(account=personal_account, first=order[0]):
+                    (self.folder / 'Roots.md').write_text(template + '\n'.join(order) + '\n', encoding='utf-8')
+                    result = subprocess.run([sys.executable, '-B', str(CORE / 'tools/check.py'), str(CORE),
+                                             str(self.folder)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, int(expect_error), result.stdout + result.stderr)
+                    if expect_error:
+                        self.assertIn('personal (P) and organization (A, B) roots share a registered Drive account (G00-44)',
+                                      result.stdout)
 
     def test_introductory_header(self):
         filename = '14 Templates.md'
