@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-29-R55
+- Last changed: 2026-11-29-R56
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v11.26 / 2026-11-29-R56** (Minor)
+Self-integrity audit 32, SIA-03. The header validator requires the literal value none in the Constitution’s Depends on field. Other rule modules retain their ordered dependency lists, and G99 retains its G00 dependency. No module requirement changed.
 
 **v11.25 / 2026-11-29-R55** (Minor)
 Self-integrity audit 32, SIA-02. The root-register validator reports the tags of personal and organization roots that share a registered Drive account. It trims identifiers, compares email addresses case-insensitively, preserves case for opaque identifiers and permits multiple organization roots in the same account. Distinct aliases still require account verification at onboarding. No module requirement changed.
