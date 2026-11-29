@@ -93,6 +93,8 @@ def check_revision_history(lines, marker, prefix, source, notes=None):
             pair = re.fullmatch(rf'Historical sequence break: ({pattern}) -> ({pattern})', line)
             if not pair or pair.groups() not in breaks:
                 raise ValueError(f'{source}: reconciliation does not identify an earlier break: {line}')
+            if prefix == 'P-' and previous[-1] == pair[2]:
+                raise ValueError(f'{source}: record this reconciliation in a later revision: {line}')
             reconciled.add(pair.groups())
         if not line.startswith('**' + prefix):
             continue

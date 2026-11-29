@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-29-R60
+- Last changed: 2026-11-29-R61
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v11.30 / 2026-11-29-R61** (Minor)
+Self-integrity audit 34, SIA-01 follow-up. The personal revision check accepts an acknowledgment of a historical sequence break only in a subsequent revision entry, as the personal template specifies. A regression checks the same pair recorded under the original reset entry. No module or personal policy changes.
 
 **v11.29 / 2026-11-29-R60** (Editorial)
 Self-integrity audit 34, SIA-04. The blank Policies.md template describes the governed roots and records to which each policy applies. This aligns its introduction with G00-12, G00-13 and G00-47. No requirement changed.

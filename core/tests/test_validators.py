@@ -99,6 +99,7 @@ class ValidatorTests(unittest.TestCase):
         invalid = [
             personal(current, [first]), personal(first, [first, current]), personal(current, []),
             personal(current, [first, first, current]), personal(current, [first, reset, current]),
+            personal(current, [first, reset, current]).replace(f'**{current}**', pair + f'**{current}**'),
             personal(current, [first, current], pair), personal(reset, [first, reset], pair),
             personal(current, [first, 'P-2001-02-30-01', current]),
             personal(current, [first, current]).replace('## Revisions', '## Old decisions'),
