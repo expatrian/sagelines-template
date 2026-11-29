@@ -4,7 +4,7 @@
 Usage: python3 check.py <core dir> [<env config dir>]
 Checks release-marker agreement (G00-18, G00-35), module headers, the module register (G00-25), identifier sequences, Retired identifiers tables (G00-23),
 duplicate and retired identifiers, conformance checks that cite rules, the word exception in active text,
-ENV-03 organization row widths and required identity and role fields, unresolved citations, Depends on headers (G00-30), obligations catalogue columns, full identifiers, required fields, lead times, conditions and variants (G17-03 to G17-05), defined terms (core/schemas/Defined Terms.csv), horizontal rules and YAML front matter, including in core/prompts, and core/ membership against README.md's Supporting files list. Exit code 1 on problems.
+ENV-03 organization row widths and required identity and role fields, ENV-09 account separation (G00-44), unresolved citations, Depends on headers (G00-30), obligations catalogue columns, full identifiers, required fields, lead times, conditions and variants (G17-03 to G17-05), defined terms (core/schemas/Defined Terms.csv), horizontal rules and YAML front matter, including in core/prompts, and core/ membership against README.md's Supporting files list. Exit code 1 on problems.
 """
 import csv, glob, os, re, sys
 from urllib.parse import urlparse, parse_qs
@@ -341,6 +341,7 @@ def check_register(env, problems):
         return
     mappings = {}
     destinations = {}
+    account_roots = {}
     # Limit: this catches only root locations registered in Roots.md, not links to other items inside a root.
     et = open(os.path.join(env, 'Environment.md'), encoding='utf-8').read() + open(os.path.join(env, 'Policies.md'), encoding='utf-8').read()
     for number, r in rrows[1:]:
@@ -368,6 +369,11 @@ def check_register(env, problems):
                 continue
             else:
                 mappings[tag] = (number, r)
+        kind, account = r[1], r[2]
+        if '@' in account:
+            account = account.casefold()
+        if tag and account and kind in ('personal', 'organization'):
+            account_roots.setdefault(account, {}).setdefault(kind, []).append(tag)
         for column, link in zip(want9[3:], r[3:]):
             if not link:
                 continue
@@ -382,6 +388,12 @@ def check_register(env, problems):
                 problems.append(f'{where}: {column} reuses destination of {previous[0]} ({previous[1]}) (G02-08)')
             if item_id in et:
                 problems.append(f'Environment.md or Policies.md names a location of root {tag} (G00-45)')
+    for roots in account_roots.values():
+        if 'personal' in roots and 'organization' in roots:
+            personal = ', '.join(sorted(roots['personal']))
+            organizations = ', '.join(sorted(roots['organization']))
+            problems.append(f'ENV-09: personal ({personal}) and organization ({organizations}) '
+                            'roots share a registered Drive account (G00-44)')
 
 
 def check_catalogue(core, env, problems):
