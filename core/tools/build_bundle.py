@@ -7,7 +7,7 @@ ids.json maps each master filename (for example "00 Constitution.md", "CHANGELOG
 The format is described in core/schemas/Bundle Manifest.md (G02-04). The build stops if the masters
 link or any part's file ID is missing, the sources do not match the G00-25 register,
 or the release markers disagree (G00-18 and, when ENVLOG.md is supplied, G00-35). Masters are read and written without newline translation,
-so each part's hash is the hash of the master's bytes.
+so each part's hash is the hash of the master's bytes. The output must be separate from the masters and ID map.
 """
 import hashlib, json, os, re, sys
 from pathlib import Path
@@ -212,11 +212,49 @@ def build(core, env, ids, generated_by='Sagelines build_bundle.py', masters='', 
     return ''.join(out) + '\n' + '\n'.join(blocks)
 
 
+def write_bundle(output, text, core, env, idfile, personal=None):
+    """Refresh a bundle in place without truncating an input or one of its aliases."""
+    core = Path(core)
+    inputs = [core / 'README.md', core / 'CHANGELOG.md', Path(idfile)]
+    inputs.extend((core / 'modules').rglob('*.md'))
+    inputs.extend(Path(env) / name for name in ('Environment.md', 'Policies.md', 'Roots.md', 'ENVLOG.md'))
+    if personal:
+        inputs.append(Path(personal))
+
+    target = Path(output).resolve()
+    if target.name.casefold() == 'personal.md':
+        raise ValueError('bundle output cannot be Personal.md')
+    protected = {}
+    for source in inputs:
+        if target == source.resolve():
+            raise ValueError(f'bundle output aliases {source.name}')
+        try:
+            stat = source.stat()
+        except FileNotFoundError:
+            continue
+        protected[stat.st_dev, stat.st_ino] = source
+
+    # Test the identity of the open file before changing its bytes. This also catches hard links.
+    descriptor = os.open(output, os.O_CREAT | os.O_WRONLY, 0o666)
+    with os.fdopen(descriptor, 'w', encoding='utf-8', newline='') as destination:
+        stat = os.fstat(destination.fileno())
+        source = protected.get((stat.st_dev, stat.st_ino))
+        if source is not None:
+            raise ValueError(f'bundle output aliases {source.name}')
+        destination.write(text)
+        destination.flush()
+        destination.truncate()
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 7:
         sys.exit(__doc__)
     core, env, idfile, outfile = sys.argv[1:5]
-    ids = json.load(open(idfile))
+    with open(idfile, encoding='utf-8') as stream:
+        ids = json.load(stream)
     text = build(core, env, ids, *sys.argv[5:8])
-    open(outfile, 'w', encoding='utf-8', newline='').write(text)
+    try:
+        write_bundle(outfile, text, core, env, idfile, sys.argv[7] if len(sys.argv) > 7 else None)
+    except (OSError, ValueError) as error:
+        sys.exit(f'build_bundle.py: {error}')
     print(outfile, sha(text))
