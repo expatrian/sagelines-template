@@ -19,5 +19,7 @@ Configuration of the personal root <TAG> (G00-47). This file stays in the person
 
 ## Revisions
 
+Append dated decisions in publication order. If a historical sequence break is established, record the exact adjacent pair on its own line as `Historical sequence break: <earlier marker> -> <following marker>` in a later dated entry. Keep the original headings.
+
 **P-<YYYY-MM-DD>-01**
 <YYYY-MM-DD>. <Summary.> Owner approval: <date and reference>.

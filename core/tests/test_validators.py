@@ -10,7 +10,7 @@ import unittest
 CORE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CORE / 'tools'))
 
-from build_bundle import write_bundle
+from build_bundle import personal_release, write_bundle
 from check import check_catalogue, module_header
 from check_brand import check as check_brand
 
@@ -61,6 +61,29 @@ class ValidatorTests(unittest.TestCase):
 
     def test_bundle_output_hard_link(self):
         self.check_bundle_link(os.link)
+
+    def test_personal_revision_history(self):
+        first, reset, current = 'P-2001-02-01-01', 'P-2001-02-02-01', 'P-2001-02-03-02'
+        def personal(marker, entries, note=''):
+            header = f'# Personal\n\n- Personal revision: {marker}\n\n## Revisions\n'
+            return header + ''.join(f'\n**{entry}**\nRecorded owner decision.\n' for entry in entries) + note
+        pair = f'Historical sequence break: {first} -> {reset}\n'
+        self.assertEqual(personal_release(personal(first, [first])), first)
+        self.assertEqual(personal_release(personal(current, [first, current])), current)
+        self.assertEqual(personal_release(personal(current, [first, reset, current], pair)), current)
+        invalid = [
+            personal(current, [first]), personal(first, [first, current]), personal(current, []),
+            personal(current, [first, first, current]), personal(current, [first, reset, current]),
+            personal(current, [first, current], pair), personal(reset, [first, reset], pair),
+            personal(current, [first, 'P-2001-02-30-01', current]),
+            personal(current, [first, current]).replace('## Revisions', '## Old decisions'),
+            personal(current, [first, current]).replace('## Revisions', '## Revisions\n## Revisions'),
+            personal(current, [first, current]).removesuffix('Recorded owner decision.\n'),
+            personal(current, [first]) + '## Other\n' + f'**{current}**\nOwner decision.\n',
+        ]
+        for source in invalid:
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'G00-47'):
+                personal_release(source)
 
     def test_root_account_separation(self):
         env = (CORE / 'templates' / 'Environment.md').read_text(encoding='utf-8')

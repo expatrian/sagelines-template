@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-29-R56
+- Last changed: 2026-11-29-R57
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v11.27 / 2026-11-29-R57** (Minor)
+Self-integrity audit 34, SIA-01. The bundle builder checks the personal revision header against the last recorded decision, detects duplicate markers and unrecorded sequence breaks, and accepts a documented historical break. The original revision identifiers remain intact. The personal template explains the reconciliation format. Regression controls cover matching and mismatched histories.
 
 **v11.26 / 2026-11-29-R56** (Minor)
 Self-integrity audit 32, SIA-03. The header validator requires the literal value none in the Constitution’s Depends on field. Other rule modules retain their ordered dependency lists, and G99 retains its G00 dependency. No module requirement changed.

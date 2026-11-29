@@ -82,47 +82,71 @@ def core_release(readme, changelog):
     return declared.groups()
 
 
-def environment_release(env, environment, notes=None):
-    """Use Environment.md as the current marker. Check it against the supplied revision log."""
-    marker = part_revision(environment, 'Environment revision', 'E-', 'Environment.md')
-    pattern = r'E-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2,}'
-    log = Path(env) / 'ENVLOG.md'
+def check_revision_history(lines, marker, prefix, source, notes=None):
+    """Reconcile a chronological revision log with its header, preserving recorded breaks."""
+    pattern = prefix + r'[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2,}'
     previous = []
+    breaks = set()
+    reconciled = set()
+    for line in lines:
+        if line.startswith('Historical sequence break:'):
+            pair = re.fullmatch(rf'Historical sequence break: ({pattern}) -> ({pattern})', line)
+            if not pair or pair.groups() not in breaks:
+                raise ValueError(f'{source}: reconciliation does not identify an earlier break: {line}')
+            reconciled.add(pair.groups())
+        if not line.startswith('**' + prefix):
+            continue
+        heading = re.fullmatch(rf'\*\*({pattern})\*\*', line.strip())
+        if not heading:
+            raise ValueError(f'{source}: invalid revision heading {line}')
+        current = heading[1]
+        try:
+            date.fromisoformat(current[2:12])
+        except ValueError as error:
+            raise ValueError(f'{source}: invalid publication date in {current}') from error
+        if current in previous:
+            raise ValueError(f'{source}: duplicate revision {current}')
+        if previous and int(current.rsplit('-', 1)[1]) <= int(previous[-1].rsplit('-', 1)[1]):
+            breaks.add((previous[-1], current))
+        previous.append(current)
+    if not previous or previous[-1] != marker:
+        latest = previous[-1] if previous else '(missing)'
+        raise ValueError(f'{source}: header {marker}, latest recorded revision {latest}')
+    pending = breaks - reconciled
+    if pending:
+        pairs = ', '.join(f'{a} -> {b}' for a, b in sorted(pending))
+        raise ValueError(f'{source}: unreconciled sequence break: {pairs}')
+    if notes is not None:
+        notes.extend(f'{source}: reconciled historical sequence break {a} -> {b}'
+                     for a, b in sorted(reconciled))
+    active_revision(marker, previous[:-1], prefix, source)
+
+
+def environment_release(env, environment, notes=None):
+    """Check the current environment marker against its log when supplied."""
+    marker = part_revision(environment, 'Environment revision', 'E-', 'Environment.md')
+    log = Path(env) / 'ENVLOG.md'
     if log.is_file():
-        reconciled = set()
-        breaks = set()
-        for line in log.read_text(encoding='utf-8').splitlines():
-            if line.startswith('Historical sequence break:'):
-                pair = re.fullmatch(rf'Historical sequence break: ({pattern}) -> ({pattern})', line)
-                if not pair or pair.groups() not in breaks:
-                    raise ValueError(f'G00-35: reconciliation does not identify an earlier break: {line}')
-                reconciled.add(pair.groups())
-            if not line.startswith('**E-'):
-                continue
-            heading = re.fullmatch(rf'\*\*({pattern})\*\*', line.strip())
-            if not heading:
-                raise ValueError(f'G00-35: invalid ENVLOG.md heading {line}')
-            current = heading[1]
-            try:
-                date.fromisoformat(current[2:12])
-            except ValueError as error:
-                raise ValueError(f'G00-35: invalid publication date in {current}') from error
-            if current in previous:
-                raise ValueError(f'G00-35: duplicate ENVLOG.md marker {current}')
-            if previous and int(current.rsplit('-', 1)[1]) <= int(previous[-1].rsplit('-', 1)[1]):
-                breaks.add((previous[-1], current))
-            previous.append(current)
-        if not previous or previous[-1] != marker:
-            latest = previous[-1] if previous else '(missing)'
-            raise ValueError(f'G00-35: Environment.md {marker}, latest ENVLOG.md {latest}')
-        pending = breaks - reconciled
-        if pending:
-            pairs = ', '.join(f'{a} -> {b}' for a, b in sorted(pending))
-            raise ValueError(f'G00-35: unreconciled environment sequence break: {pairs}')
-        if notes is not None:
-            notes.extend(f'G00-35: reconciled historical sequence break {a} -> {b}' for a, b in sorted(reconciled))
-        previous.pop()  # Check the active marker against all preceding markers.
-    active_revision(marker, previous, 'E-', 'Environment.md (G00-35)')
+        check_revision_history(log.read_text(encoding='utf-8').splitlines(), marker, 'E-',
+                               'G00-35: ENVLOG.md', notes)
+    return marker
+
+
+def personal_release(text):
+    """Check the personal revision against the entries in its own Revisions section."""
+    marker = part_revision(text, 'Personal revision', 'P-', 'Personal.md')
+    lines = text.splitlines()
+    if lines.count('## Revisions') != 1:
+        raise ValueError('G00-47: Personal.md requires one Revisions section')
+    history = lines[lines.index('## Revisions') + 1:]
+    end = next((i for i, line in enumerate(history) if line.startswith('## ')), len(history))
+    history = history[:end]
+    check_revision_history(history, marker, 'P-', 'G00-47: Personal.md')
+    entries = [i for i, line in enumerate(history) if line.startswith('**P-')]
+    for start, stop in zip(entries, entries[1:] + [len(history)]):
+        if not any(line.strip() and not line.startswith('Historical sequence break:')
+                   for line in history[start + 1:stop]):
+            raise ValueError(f'G00-47: Personal.md has an empty revision entry {history[start]}')
     return marker
 
 
@@ -183,7 +207,7 @@ def build(core, env, ids, generated_by='Sagelines build_bundle.py', masters='', 
         if personal:
             with open(personal, encoding='utf-8', newline='') as source:
                 t = source.read()
-            perrev = part_revision(t, 'Personal revision', 'P-', 'Personal.md')
+            perrev = personal_release(t)
             parts.append(('PER', 'Personal.md', t, perrev))
     except (FileNotFoundError, ValueError) as error:
         sys.exit(f'build_bundle.py: {error}')
