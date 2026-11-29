@@ -1,5 +1,6 @@
 """Regression checks for module headers, catalogue entries and brand language annotations."""
 import csv
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -8,6 +9,7 @@ import unittest
 CORE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CORE / 'tools'))
 
+from build_bundle import write_bundle
 from check import check_catalogue, module_header
 from check_brand import check as check_brand
 
@@ -17,6 +19,47 @@ class ValidatorTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.folder = Path(temporary.name)
+
+    def test_bundle_output_aliases_and_refresh(self):
+        core = self.folder / 'core'
+        env = self.folder / 'config'
+        (core / 'modules').mkdir(parents=True)
+        env.mkdir()
+        ids = self.folder / 'ids.json'
+        personal = self.folder / 'Personal.md'
+        inputs = [ids, personal, core / 'README.md', core / 'CHANGELOG.md',
+                  core / 'modules' / '00 Constitution.md',
+                  *(env / name for name in ('Environment.md', 'Policies.md', 'Roots.md', 'ENVLOG.md'))]
+        for source in inputs:
+            source.write_bytes(b'preserve this input')
+        for output in [*inputs, env / '..' / 'ids.json']:
+            with self.subTest(output=output), self.assertRaisesRegex(ValueError, 'bundle output'):
+                write_bundle(output, 'new bundle', core, env, ids, personal)
+        self.assertTrue(all(source.read_bytes() == b'preserve this input' for source in inputs))
+        output = self.folder / 'Sagelines.md'
+        write_bundle(output, 'initial bundle', core, env, ids)
+        original = output.stat()
+        write_bundle(output, 'short', core, env, ids, personal)
+        self.assertEqual(output.read_bytes(), b'short')
+        self.assertTrue(os.path.samestat(original, output.stat()))
+
+    def check_bundle_link(self, make_link):
+        source = self.folder / 'ids.json'
+        source.write_text('{}', encoding='utf-8')
+        output = self.folder / 'Sagelines.md'
+        try:
+            make_link(source, output)
+        except (NotImplementedError, OSError) as error:
+            self.skipTest(f'File links unavailable on this filesystem: {error}')
+        with self.assertRaisesRegex(ValueError, 'bundle output aliases ids.json'):
+            write_bundle(output, 'bundle', self.folder, self.folder, source)
+        self.assertEqual(source.read_bytes(), b'{}')
+
+    def test_bundle_output_symbolic_link(self):
+        self.check_bundle_link(lambda source, link: link.symlink_to(source))
+
+    def test_bundle_output_hard_link(self):
+        self.check_bundle_link(os.link)
 
     def test_introductory_header(self):
         filename = '14 Templates.md'

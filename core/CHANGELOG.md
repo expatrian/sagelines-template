@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-28-R53
+- Last changed: 2026-11-29-R54
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v11.24 / 2026-11-29-R54** (Minor)
+The bundle builder protects its input masters and ID map from output-path collisions, including symbolic and hard links. Refreshing a separate existing bundle preserves its file identity. Regression tests cover input preservation and ordinary refreshes. No module requirement changed.
 
 **v11.23 / 2026-11-28-R53** (Minor)
 Owner-approved self-integrity audit 30, SIA-01 to SIA-07. G40 extends sensitive-record reading and reporting safeguards to matching archive branches. G32-22 governs run evidence and final reports. G30 and G31 point to that table, retaining their verification duties. G17-09 identifies unsupported calendar cases in one table. G12-06 retires into G12-05 for personal records and retained business copies. G20-25 retires into G20-23 for source removal. G00-32 distinguishes retiring a requirement from retiring a redundant identifier. The checker validates the introductory module header and the G99 variation, with focused regression tests. SIA-02 concerns environment policy and is recorded in the environment log. Modules changed: G00, G12, G17, G20, G30, G31, G32 and G40.
