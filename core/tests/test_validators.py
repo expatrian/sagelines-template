@@ -93,6 +93,16 @@ class ValidatorTests(unittest.TestCase):
                         self.assertIn('personal (P) and organization (A, B) roots share a registered Drive account (G00-44)',
                                       result.stdout)
 
+    def test_constitution_dependency_value(self):
+        filename = '00 Constitution.md'
+        source = (CORE / 'modules' / filename).read_text(encoding='utf-8')
+        for value in ('none', 'unknown', 'NONE', 'none plus text', 'G00'):
+            with self.subTest(value=value):
+                problems = []
+                module_header(source.replace('- Depends on: none', f'- Depends on: {value}', 1), filename, problems)
+                expected = [] if value == 'none' else [f'{filename}: G00 Depends on must be none (G00-30)']
+                self.assertEqual(problems, expected)
+
     def test_introductory_header(self):
         filename = '14 Templates.md'
         source = (CORE / 'modules' / filename).read_text(encoding='utf-8')

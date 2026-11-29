@@ -38,6 +38,8 @@ def module_header(text, filename, problems):
         expected.remove('Applies to')
         if fields.get('Module') != 'G99' or fields.get('Depends on') != 'G00':
             problems.append(f'{filename}: G99 requires Module G99 and Depends on G00')
+    if fields.get('Module') == 'G00' and fields.get('Depends on') != 'none':
+        problems.append(f'{filename}: G00 Depends on must be none (G00-30)')
     if names != expected:
         problems.append(f'{filename}: introductory header requires {", ".join(expected)} in order (G00-30)')
     if fields.get('Set') != 'Sagelines':
@@ -159,12 +161,10 @@ def main(core, env=None):
                 for x, rest in re.findall(r'^\*\*(G\d\d-\d\d)\*\*(.*)$', cc, re.M):
                     if not CITE.search(rest):
                         problems.append(f'{n}: conformance check {x} cites no rule')
-            if 'Depends on' in fields:
+            if me != 'G00' and 'Depends on' in fields:
                 listed = re.findall(r'G\d\d', fields['Depends on'])
                 scope = head.split('## Scope', 1)[-1] + '\n'.join(note for _, note in rrows)
-                want = sorted(set(re.findall(r'\b(G\d\d)(?:-\d\d)?\b', scope)) - {me, 'G99'} | ({'G00'} if me != 'G00' else set()))
-                if me == 'G00':
-                    want = []
+                want = sorted(set(re.findall(r'\b(G\d\d)(?:-\d\d)?\b', scope)) - {me, 'G99'} | {'G00'})
                 if listed != want:
                     problems.append(f'{n}: Depends on should be {", ".join(want) or "none"}')
             body = re.sub(r'^\*\*(G\d\d-\d\d)\*\*', '', head, flags=re.M)
