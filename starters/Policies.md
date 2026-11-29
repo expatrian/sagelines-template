@@ -1,0 +1,24 @@
+# Policies
+
+- Set: Sagelines
+- Environment revision: E-<YYYY-MM-DD>-01
+
+These proposed Complements apply to existing and incoming records in the roots and evidence locations covered by this environment. Record the adopting owner's approval and date here and in ENVLOG.md. For an existing environment use its own revision and available policy identifiers.
+
+## OVERRIDES
+
+None.
+
+## COMPLEMENTS
+
+**ENV-P01** PDF views from verified specimens (G12, G13, G18, G20, G22, G30, G31). When front and back specimens of the same document edition are held, keep three separate PDFs together at the authorized filing location. One shows the front, one the back and one both sides in front-then-back order. The specimens may come from one file or several. Verify the holder or entity, document and edition before pairing. When a single side is held, keep its PDF. Any independent duty to obtain the other side must identify its source. These views support sharing one or both sides as needed.
+
+Preserve issued, signed and certified originals, other source records and historical submission packages. Reuse equivalent verified PDFs and retain evidence links and IDs wherever possible. Use a common descriptive stem and the document type's naming and date rules (G13-06, G13-08, G13-10, G18-04 to G18-07). Keep applicable annotations. Place (Front), (Back) or (Front and Back) before any permitted date suffix, or at the end of an undated stem. Each single-side file must contain only that side, including embedded content. Carry an authentication claim only when the individual file supports it.
+
+Before saving an export, compare suitable lossless encodings or optimizations, record the byte counts and keep the smallest candidate verified to preserve detail, full resolution, colour, orientation, page order, text and vector content. Reuse original image streams where appropriate. Avoid downsampling, lossy recompression and upscaling. Reopen each output and compare it with its source. If matching or verification fails, retain the evidence and record the specific problem. Never invent a side or borrow one from another edition.
+
+**ENV-P02** Archive expired editions (G12-21, G16, G22-02, G22-08, G22-20, G40-01, G41). Once a document's validity ends, archive that edition in its existing account, even if no replacement is held. Use 99 Archive with the former functional path in a governed root, or the party dossier's History in shared due diligence. Keep the original, available views and supporting scans together. This keeps current-use records identifiable and preserves prior evidence.
+
+Establish expiry from the document, reliable issuer evidence or explicit owner confirmation. A document valid through a date remains current through that date unless the issuer specifies otherwise. Record the supported date precision. Age, a review date or a recipient's freshness deadline alone does not establish expiry. Resolve uncertain expiry before moving the file. Preserve historical submission packages, IDs, access boundaries, holds and retention duties. Verify destination and identity, update the register and current-use references, and track any independently required replacement or genuine view deficiency. Archiving grants no authority to delete.
+
+Owner approval and date: <record the adopting owner's actual decision>.

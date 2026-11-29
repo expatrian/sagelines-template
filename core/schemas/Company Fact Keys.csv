@@ -1,0 +1,18 @@
+key,type,scope,values,meaning
+legal_form,category,standing,,Legal form under the company's law (values in the environment catalogue)
+holding_only,yes-no,standing,yes|no,Only holds equity participations and carries on no other activity
+registered_vat,yes-no,standing,yes|no,Registered for VAT or GST
+registered_corporate_tax,yes-no,standing,yes|no,Registered for corporate or business income tax
+registered_business_tax,yes-no,standing,yes|no,Registered for business tax where it is separate from income tax
+employer,yes-no,standing,yes|no,Has employees on payroll
+dormant,yes-no,standing,yes|no,Declared dormant or inactive with the authority
+employees,number,per-period,,Highest headcount in the period
+turnover,money,per-period,,"Turnover of the period, as a number and a three-letter currency code"
+total_assets,money,per-period,,"Total assets at the end of the period, as a number and a three-letter currency code"
+incorporation_date,date,standing,,Date of incorporation or formation
+financial_year_end,month-day,standing,,Last day of the financial year (MM-DD)
+licence_expiry,date,standing,,Expiry date of the licence term starting on the record's from date
+licence_first_issued,date,standing,,Start date of the company's first licence term
+scope_entry_date,date,standing,,Date the company most recently came into scope of G17
+registered_agent,text,standing,,Registered agent (responsible for registry obligations)
+accountant,text,standing,,Accountant (responsible for tax and accounting obligations)

@@ -1,0 +1,46 @@
+term,pattern,module,defined_in,kind,note
+item,\bitems?\b,G17,G17-01,defined,
+in scope,\bin scope\b,G17,Scope,defined,
+register,\b[Rr]egisters?\b,G17,G17-01,defined,The obligations register; the organization register is cited as G10-01
+calendar,\bcalendar\b,G17,G17-01,defined,
+catalogue,\bcatalogue\b,G17,G17-01,defined,
+company facts,\b[Cc]ompany facts\b,G17,G17-01,defined,
+condition,\bconditions?\b,G17,G17-04,defined,
+variant,\bvariants?\b,G17,G17-05,defined,
+lead time,\blead time\b,G17,G17-03,defined,
+Unverified,\bUnverified\b,G00,G00-40,defined,
+Stale,\bStale\b,G00,G00-40,defined,
+Verified,\bVerified\b,G00,G00-40,defined,
+Timing unproven,\bTiming unproven\b,G17,G17-12,defined,
+missing fact,\bmissing\b,G17,G17-09,defined,
+exclusion,\bexclu(?:ded|sions?)\b,G17,G17-10,defined,
+evidence,\b[Ee]vidence\b,G17,G17-11,defined,
+Fulfilled,\bFulfilled\b(?! late),G17,G17-12,defined,
+Fulfilled late,\bFulfilled late\b,G17,G17-12,defined,
+Not applicable,\bNot applicable\b,G17,G17-12,defined,
+Overdue,\bOverdue\b,G17,G17-12,defined,
+Unknown,\bUnknown\b,G17,G17-12,defined,
+Due,\bDue\b(?! dates?\b),G17,G17-12,defined,
+Upcoming,\bUpcoming\b,G17,G17-12,defined,
+Extended,\bExtended\b,G17,G17-12,defined,
+Contradicted,\bContradicted\b,G17,G17-12,defined,
+responsible party,\bresponsible part(?:y|ies)\b,G17,G17-15,defined,
+period,\bperiods?\b,G17,G17-03,defined,
+provider,\bproviders?\b,G17,,avoid,Use registered agent or accountant
+Unconfirmed,\bUnconfirmed\b,G17,G17-09,defined,
+Handled,\bHandled\b,G17,G17-12,defined,
+governed root,\bgoverned roots?\b,G00,G00-41,defined,
+organization root,\borganization roots?\b,G00,G00-41,defined,
+root guide,\broot guides?\b,G00,G00-41,defined,Filename Root Guide.md
+root addendum,\broot addend(?:um|a)\b,G00,G00-41,defined,Filename Root Addendum.md
+root bundle,\broot bundles?\b,G00,G00-41,defined,
+governed organization,\bgoverned organizations?\b,G00,G00-41,defined,Listed in the organization register (G10-01)
+organization type,\borganization types?\b,G00,G00-42,defined,
+personal root,\bpersonal roots?\b,G00,G00-41,defined,
+Override,\bOverrides?\b,G00,G00-12,defined,Replacement of expressly identified module rules under G00-13.
+Complement,\bComplements?\b,G00,G00-12,defined,An approved addition alongside the base.
+Role,\bRole\b,G10,G10-01,defined,Relationship to a registered filing group
+None,\bNone\b,G10,G10-01,defined,No filing-group role applies
+Unconfirmed,\bUnconfirmed\b,G10,G10-01,defined,The filing-group relationship is unknown
+records-only run,\brecords-only runs?\b,G32,G32-22,defined,
+standalone audit run,\bstandalone audit runs?\b,G31,G31-01,defined,

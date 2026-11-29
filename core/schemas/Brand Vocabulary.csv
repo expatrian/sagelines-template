@@ -1,0 +1,41 @@
+part,term,meaning,folder
+Asset,Logo,Main lockup of the brand: symbol and name together or the designed name lockup,Logos/Logo
+Asset,Wordmark,The brand name set as a logo without the symbol,Logos/Wordmark
+Asset,Brandmark,The symbol alone; replaces Logomark Symbol and Icon,Logos/Brandmark
+Asset,Business Card,Business card artwork,Materials/Business Cards
+Asset,Email Signature,Email signature artwork or its logo,Materials/Email Signatures
+Asset,Social Profile,Profile picture for a social or messaging platform,Materials/Social Media
+Asset,Social Post,Post or grid artwork for a social platform,Materials/Social Media
+Asset,Banner,Banner or cover artwork,Materials/Banners
+Asset,Letterhead,Letterhead artwork,Materials/Letterhead
+Asset,Certificate,Certificate artwork and its instructions,Materials/Certificates
+Asset,Brochure,Brochure or company presentation leaflet,Materials/Brochures
+Asset,Presentation,Slide deck template or artwork,Materials/Presentations
+Asset,Brand Manual,Brand guidelines document,Guidelines
+Asset,Palette,Colour palette sheet,Guidelines
+Asset,Brand Package,Delivered designer package or archive spanning several categories (dated),Source
+Qualifier,Horizontal,Horizontal layout,
+Qualifier,Vertical,Vertical or stacked layout,
+Qualifier,Square,Square layout,
+Qualifier,V1 V2 ...,Design version where several designs coexist,
+Qualifier,Line,Line-art style of the design,
+Qualifier,App Icon,Square application or favicon rendition,
+Qualifier,All Variants,Sheet or master holding every variant,
+Qualifier,Logo Wordmark Brandmark,The logo asset a material shows,
+Qualifier,Instagram WhatsApp LinkedIn Facebook X YouTube Email Web,Platform or channel,
+Qualifier,Front Back,Side of a two-sided item,
+Qualifier,Person Name,Person an item is made for,
+Qualifier,Class A Class B ...,Class or grade of a certificate,
+Qualifier,A4 Letter,Paper size of a print item,
+Qualifier,01 02 ...,Two-digit sequence within a designer series,
+Colour,Full Color,The brand's full-colour version,
+Colour,Black,One-colour black version,
+Colour,White,One-colour white version for dark backgrounds,
+Colour,Black Outline White Outline,Outline style in black or white,
+Colour,On Colour,Rendition with a solid background of the named colour such as On Black or On Beige,
+Colour,Brand colour names,Named brand colours recorded in the root guide such as Navy or Silver,
+Rendition,WxH,Pixel size of a raster image such as 1080x1080,
+Rendition,RGB CMYK,Colour mode of a vector print or layout file and of raster files whose delivery distinguishes colour modes,
+Annotation,(Editable) (Overlay) (No Crop Marks),Print-production variants,
+Annotation,(Template),Reusable master (G13-19),
+Annotation,(Language - XX),Language version (G13-21),

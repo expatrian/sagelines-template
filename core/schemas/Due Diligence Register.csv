@@ -1,0 +1,1 @@
+record_id,party_id,party_type,party_name,record_type,authoritative_account,dossier_url,evidence_id,evidence_url,document_type,company_or_purpose,role,issue_date,expiry_date,certification_date,requirement,requirement_source,acceptance_deadline,last_reviewed_utc,next_review_date,evidence_status,freshness_status,verification_basis,responsible_person,issue_id,updated_utc,notes

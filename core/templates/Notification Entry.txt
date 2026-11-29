@@ -1,0 +1,13 @@
+<TAG>-<YYYYMMDDTHHMMSSZ>-<nn> | <YYYY-MM-DDTHH:MM:SSZ> | <agent or provider>, session <id or none> | Task: <run folder name>, <link> | Set Sagelines <vX.Y> / <core revision> / <environment revision>[ / <Personal.md revision>, in a personal root]
+Outcome: <Completed | Completed with exceptions | Partial | Blocked> | Type: <one or more of: change record, report, warning, resolution>
+Action: <what the run did and which records it affected>
+For <responsible party>:
+  - <obligation or variant> <period, or first to last (n)>: <status>; <markers, or none>; <named fact, case or conflict, or none>; due <date, the extended date where one applies, first to last due date for a range, or none>; at due date <registered agent or accountant, only where G17-15 shows one>
+  - <issue ID> (<severity>): <status>; <the problem and the affected record>; first raised <notification ID>; <link to the detailed record>
+Issues: <issues with no known responsible person, one line each in the form above, or none>
+Unconfirmed facts: <one line each: key, value, from or period, rests_on; or none>
+Stale entries: <entry IDs, or none>
+Warnings: <errors or inconsistencies, or none>
+Next: <owner decision or action needed, and the next responsible party when known, or none>
+Evidence: <link to the run folder or run log>
+Improvement review: <none, or the improvement report ID>
