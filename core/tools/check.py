@@ -229,7 +229,8 @@ def main(core, env=None):
             for i, line in enumerate(t.splitlines(), 1):
                 if HR.match(line):
                     problems.append(f'{n}:{i} horizontal rule')
-            for x in re.findall(r'^\*\*(ENV-(?:[PL])?\d{2,})\*\*', t, re.M):
+            definitions = '' if os.path.basename(f) == 'ENVLOG.md' else active_text(t)
+            for x in re.findall(r'^\*\*(ENV-(?:[PL])?\d{2,})\*\*', definitions, re.M):
                 if x in envids:
                     problems.append('duplicate ' + x)
                 envids[x] = n

@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-12-06-R62
+- Last changed: 2026-12-06-R63
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v12.1 / 2026-12-06-R63** (Minor)
+2026-12-06. Owner-approved self-integrity audit 36, SIA-01 and SIA-02, batch M1. Policy refresh locates the live template block through shared fence-aware offsets and validates the complete candidate before writing. The general checker excludes historical sections, fenced quotations and environment-log definitions from active identifier collection while retaining duplicate and policy validation. Regression tests cover quoted history before and after the active block, local-tail preservation, empty root templates, invalid candidate rejection, real duplicates, wrong namespaces and retired-ID reuse. No rule, policy, namespace or template provenance changed. Owner approval: 2026-12-06, "Execute it".
 
 **v12.0 / 2026-12-06-R62** (Major)
 2026-12-06. Owner-approved template-origin and local-origin rule separation, final NEVERTHELESS sections, explicit Addition, Replacement and Non-application operations, protected template baselines and source provenance. The approved legacy namespace migration is limited to the source-qualified mappings recorded in each adopting environment; existing business-policy intent and historical citations are preserved. Core identifiers are unchanged. Modules changed: G00, G01, G02. Templates, policy schema, validators, candidate refresh tool, bundle publication gate, audit prompt and regression tests implement the new format. The owner approved the refactoring strategy and its implementation on 2026-12-06; installation evidence and private migration maps remain in the environment.

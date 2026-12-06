@@ -79,7 +79,8 @@ def rules(text):
     return result
 
 
-def template_block(text):
+def template_span(text):
+    """Locate the live block in the original text, ignoring fenced quotations."""
     masked = mask_fences(text)
     if masked.count(BEGIN) != 1 or masked.count(END) != 1:
         raise ValueError('requires exactly one pair of template-rule markers')
@@ -87,6 +88,11 @@ def template_block(text):
     stop = masked.index(END)
     if stop < start:
         raise ValueError('template-rule markers are reversed')
+    return start, stop
+
+
+def template_block(text):
+    start, stop = template_span(text)
     return text[start:stop]
 
 
@@ -150,7 +156,8 @@ def parse_document(text, scope='ENV'):
         for ident in group:
             if not re.fullmatch(re.escape(scope) + '-' + origin + r'\d{2,}', ident):
                 raise ValueError(f'{ident}: wrong namespace or policy home for {scope}')
-    outside = active_text(before.replace(BEGIN + block + END, ''))
+    start, stop = template_span(before)
+    outside = active_text(before[:start - len(BEGIN)] + before[stop + len(END):])
     if rules(outside):
         raise ValueError('policy rules appear outside the protected block or NEVERTHELESS')
     retired_section = re.search(r'^## Retired identifiers\n(.*?)(?=^## |\Z)', before, re.M | re.S)

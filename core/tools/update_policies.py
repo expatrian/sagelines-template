@@ -7,8 +7,8 @@ This tool preserves local text and history; it does not approve or publish chang
 import argparse
 from pathlib import Path
 import re
-from policy_model import (BEGIN, END, TAIL, checked_provenance, fields, metadata, mask_fences,
-                          parse_document, parse_targets, read, rules, set_field, sha, template_block)
+from policy_model import (TAIL, metadata, mask_fences, parse_document, parse_targets,
+                          read, rules, set_field, sha, template_block, template_span)
 
 
 def refresh(installed, template, expected_sha, repository, path, commit):
@@ -33,12 +33,12 @@ def refresh(installed, template, expected_sha, repository, path, commit):
         for target in parse_targets(metadata(block).get('Targets', 'None')):
             if target in old_rules and old_rules[target] != new_rules.get(target):
                 raise ValueError(f'{ident}: changed or removed target {target}; review the local operation first')
-    old_block = template_block(installed)
-    candidate = installed.replace(BEGIN + old_block + END, BEGIN + new_block + END, 1)
+    start, stop = template_span(installed)
+    candidate = installed[:start] + new_block + installed[stop:]
     for key, value in [('Template repository', repository), ('Template path', path),
                        ('Template commit', commit), ('Template SHA-256', sha(new_block))]:
         candidate = set_field(candidate, key, value)
-    checked_provenance(fields(candidate.split('\n## ', 1)[0]), new_block)
+    parse_document(candidate, scope)
     if candidate[mask_fences(candidate).index(TAIL):] != installed[mask_fences(installed).index(TAIL):]:
         raise ValueError('local section changed during template merge')
     return candidate

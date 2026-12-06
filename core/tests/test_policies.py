@@ -37,6 +37,97 @@ def entry(ident='ENV-L01', operation='Addition', targets=None, scope='*', availa
 
 
 class PolicyTests(unittest.TestCase):
+    def test_refresh_quoted_prior_document_before_and_after_active_block(self):
+        for fence in ('```', '~~~~'):
+            for position in ('before', 'after'):
+                for scope, block, local in [('ENV', BASE, entry()), ('AC', 'None.\n', 'None.\n')]:
+                    with self.subTest(fence=fence, position=position, scope=scope):
+                        old = document(block, local, scope=scope)
+                        history = ('## Decision and revision history\n\nPreserved café decision.\n\n'
+                                   + fence + 'text\n' + old + fence + '\n\n')
+                        anchor = '## Template rules' if position == 'before' else TAIL
+                        installed = old.replace(anchor, history + anchor, 1)
+                        parse_document(installed, scope)
+                        new_block = block if scope == 'AC' else BASE + '\n**ENV-P02** New imported duty.\n'
+                        proposed = document(new_block, scope=scope)
+                        updated = refresh(installed, proposed, sha(installed), REPO, 'policies.md', 'b' * 40)
+                        self.assertIn(history, updated)
+                        self.assertEqual(template_block(updated), new_block)
+                        self.assertEqual(updated.rsplit(TAIL, 1)[1], installed.rsplit(TAIL, 1)[1])
+                        parse_document(updated, scope)
+                        self.assertEqual(refresh(updated, proposed, sha(updated), REPO,
+                                                 'policies.md', 'b' * 40), updated)
+
+    def test_invalid_refresh_candidate_is_not_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            installed, template, output = [folder / name for name in ('installed.md', 'template.md', 'output.md')]
+            installed.write_text(document())
+            proposed = document(BASE + '\n## OVERRIDES\n\nLegacy instructions.\n')
+            template.write_text(proposed)
+            result = subprocess.run([sys.executable, '-B', str(CORE / 'tools/update_policies.py'),
+                                     str(installed), str(template), str(output), '--expected-sha256', sha(document()),
+                                     '--repository', REPO, '--path', 'policies.md', '--commit', COMMIT],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('legacy policy sections', result.stderr)
+            self.assertFalse(output.exists())
+            self.assertEqual(installed.read_text(), document())
+            self.assertEqual(template.read_text(), proposed)
+
+    def checker_fixture(self, folder, policy):
+        marker = 'E-2026-12-06-01'
+        for name in ('Environment.md', 'Roots.md'):
+            text = (CORE / 'templates' / name).read_text().replace('E-<YYYY-MM-DD>-01', marker)
+            text = text.replace('<comma-separated forms accepted by this environment>', 'company')
+            (folder / name).write_text(text)
+        policy = policy.replace('# Policies\n', '# Policies\n\n- Environment revision: ' + marker, 1)
+        (folder / 'Policies.md').write_text(policy)
+        (folder / 'ENVLOG.md').write_text('# Environment Log\n\n## Entries\n\n**' + marker
+                                         + '**\n2026-12-06. Owner-approved synthetic test configuration.\n')
+
+    def run_checker(self, folder):
+        return subprocess.run([sys.executable, '-B', str(CORE / 'tools/check.py'), str(CORE), str(folder)],
+                              text=True, capture_output=True)
+
+    def test_full_checker_accepts_historical_definitions(self):
+        for fence in ('```', '~~~~'):
+            with self.subTest(fence=fence), tempfile.TemporaryDirectory() as d:
+                folder = Path(d)
+                old = document(local=entry())
+                history = ('## Decision and revision history\n\n' + fence + 'text\n'
+                           + old + fence + '\n\n**ENV-L01** Old local instruction.\n\n')
+                self.checker_fixture(folder, document(local=entry(), history=history))
+                log = folder / 'ENVLOG.md'
+                log.write_text(log.read_text() + '\n**ENV-01** Historical owner definition.\n')
+                validate(CORE, folder)
+                result = self.run_checker(folder)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_full_checker_rejects_active_duplicate_definitions(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            self.checker_fixture(folder, document(local=entry()))
+            self.assertEqual(self.run_checker(folder).returncode, 0)
+            env = folder / 'Environment.md'
+            env.write_text(env.read_text() + '\n**ENV-L01** Duplicate active definition.\n')
+            result = self.run_checker(folder)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('duplicate ENV-L01', result.stdout)
+
+    def test_full_checker_rejects_invalid_active_policy_rules(self):
+        for local, history, diagnostic in [
+                (entry() + '\n' + entry(), '', 'duplicate rule ENV-L01'),
+                (entry('ENV-P02'), '', 'wrong namespace'),
+                (entry(), '## Retired identifiers\n\n| Identifier | Successor |\n|---|---|\n'
+                          '| ENV-L01 | Retired. |\n\n', 'retired local identifier reused')]:
+            with self.subTest(diagnostic=diagnostic), tempfile.TemporaryDirectory() as d:
+                folder = Path(d)
+                self.checker_fixture(folder, document(local=local, history=history))
+                result = self.run_checker(folder)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(diagnostic, result.stdout)
+
     def test_valid_document_keeps_both_origins(self):
         imported, local = parse_document(document(local=entry()))
         self.assertEqual(list(imported), ['ENV-P01'])
