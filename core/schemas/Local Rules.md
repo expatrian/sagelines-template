@@ -27,7 +27,6 @@ Every entry starts with its bold identifier and title. Contiguous metadata lines
 - Targets: None
 - Scope: *
 - Rationale: Why this local requirement is needed.
-- Owner approval: Owner decision and reference, YYYY-MM-DD.
 - Effective: YYYY-MM-DD
 - Status: Active
 - Reviewed targets: None
@@ -52,7 +51,7 @@ Environment.md, Roots.md, Personal.md and Root Guide.md may end with a NEVERTHEL
 
 1. Obtain the old installed document and approved proposed template, with pinned source and file hashes. Verify the proposed source before merging.
 2. Use tools/update_policies.py with the expected installed-file hash. It emits only a new candidate and preserves the local tail and history; it refuses changed or removed imported targets that still have local operations. Reconcile those operations explicitly before retrying. It does not merge core targets or configuration fields.
-3. Review added and removed imported rules, substantive policy equivalence, approval and effective dates. Update the adoption record and appropriate revision log. Validate against the proposed core with tools/check.py and tools/policy_model.py, supplying each addendum and its active guides.
+3. Review added and removed imported rules, substantive policy equivalence and effective dates. Update the adoption record and appropriate revision log. Validate against the proposed core with tools/check.py and tools/policy_model.py, supplying each addendum and its active guides.
 4. Preserve old masters under G00-20. Recheck live sources for concurrent changes. Publish the verified source changes, refresh the installed configuration, then regenerate bundles. Validate each root's addendum and active citations before marking that destination current. Confirm full content, stable IDs and parents under G02.
 5. Record a per-destination deployment journal and blockers. A rollback restores the matching core, policies, guides, addenda and bundles together; it never erases append-only run evidence. Repeating an unchanged merge yields identical candidate bytes. A repeated deployment skips already verified matching files.
 

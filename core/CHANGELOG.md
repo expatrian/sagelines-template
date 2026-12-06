@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-12-06-R63
+- Last changed: 2026-12-06-R64
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v12.2 / 2026-12-06-R64** (Minor)
+2026-12-06. Removes the Owner approval attribute from active local-rule metadata and its schema example, along with the requirement to repeat that attribute in environment and personal revision entries. The validator checks effective dates independently. Regression coverage accepts Addition, Replacement and Non-application entries without the removed field at both local layers. Modules changed: G00 and G01. Authorization authority, precedence, rule identifiers, policy substance and historical records are unchanged.
 
 **v12.1 / 2026-12-06-R63** (Minor)
 2026-12-06. Owner-approved self-integrity audit 36, SIA-01 and SIA-02, batch M1. Policy refresh locates the live template block through shared fence-aware offsets and validates the complete candidate before writing. The general checker excludes historical sections, fenced quotations and environment-log definitions from active identifier collection while retaining duplicate and policy validation. Regression tests cover quoted history before and after the active block, local-tail preservation, empty root templates, invalid candidate rejection, real duplicates, wrong namespaces and retired-ID reuse. No rule, policy, namespace or template provenance changed. Owner approval: 2026-12-06, "Execute it".

@@ -7,4 +7,4 @@ Append-only log of environment revisions (G00-35). If a historical sequence brea
 ## Entries
 
 **E-<YYYY-MM-DD>-01**
-<Date, summary, files changed, owner approval.>
+<Date, summary, files changed.>

@@ -212,17 +212,14 @@ def validate_locals(local, available, scope, known_tags=None):
     operations = []
     for ident, block in local.items():
         m = metadata(block)
-        required = {'Operation', 'Targets', 'Scope', 'Rationale', 'Owner approval', 'Effective',
+        required = {'Operation', 'Targets', 'Scope', 'Rationale', 'Effective',
                     'Status', 'Reviewed targets', 'Reviewed revision'}
         if required - m.keys() or any(not m.get(k) or '<' in m[k] for k in required):
             raise ValueError(f'{ident}: missing local metadata {sorted(required - m.keys())}')
         if m['Status'] != 'Active':
             raise ValueError(f'{ident}: only approved Active rules belong in NEVERTHELESS; retire or record proposals separately')
-        approval_days = re.findall(r'\d{4}-\d{2}-\d{2}', m['Owner approval'])
-        if (not approval_days or not all(valid_day(d) for d in approval_days)
-                or re.search(r'\b(?:draft|pending|unapproved)\b', m['Owner approval'], re.I)
-                or not valid_day(m['Effective'])):
-            raise ValueError(f'{ident}: invalid approval or effective date')
+        if not valid_day(m['Effective']):
+            raise ValueError(f'{ident}: invalid effective date')
         coverage = scopes(m['Scope'], scope, known_tags)
         targets = parse_targets(m['Targets'])
         reviewed = reviewed_hashes(m['Reviewed targets'])

@@ -4,7 +4,7 @@
 - Concern: Root Guide.md, local guides, recording of discretionary choices, and Root Addendum.md
 - Applies to: all roots
 - Set: Sagelines
-- Last changed: 2026-12-06-R62
+- Last changed: 2026-12-06-R64
 - Depends on: G00, G02, G10, G16, G20, G21, G22, G32
 
 ## Scope
@@ -41,7 +41,7 @@ A local guide that cites the set states the current revision in the same way.
 
 **G01-07** Each root Replacement or Non-application identifies its target rules, records the fields and reviewed target hashes required by G00-48 and core/schemas/Local Rules.md, and applies only within that root under G00-13. Changing a target requires reconciliation before the local operation is applied (G00-49).
 
-**G01-08** Root Additions record additional root requirements, scope, rationale and owner approval without contradicting inherited rules (G00-12, G00-48). Use the root's local namespace; retain template-origin identifiers in the imported block (G00-23).
+**G01-08** Root Additions record additional root requirements, scope and rationale without contradicting inherited rules (G00-12, G00-48). Use the root's local namespace; retain template-origin identifiers in the imported block (G00-23).
 
 **G01-10** Choices that the base expressly delegates, such as a documented folder layout, stay in Root Guide.md or a local guide and need not be promoted to the addendum.
 
@@ -55,7 +55,7 @@ A local guide that cites the set states the current revision in the same way.
 
 **G01-15** Verify the root guide is at 90 Agent Records/Root Guide.md and contains everything G01-04 requires.
 
-**G01-16** Verify the addendum's provenance, final NEVERTHELESS section, rule namespaces, target hashes and owner approvals (G01-06 to G01-08), its base-review revision (G01-12) and its precedence reconciliation (G01-13).
+**G01-16** Verify the addendum's provenance, final NEVERTHELESS section, rule namespaces and target hashes (G01-06 to G01-08), its base-review revision (G01-12) and its precedence reconciliation (G01-13).
 
 ## Retired identifiers
 

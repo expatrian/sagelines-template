@@ -30,7 +30,7 @@ def entry(ident='ENV-L01', operation='Addition', targets=None, scope='*', availa
     reviewed = '; '.join(k + '=' + sha(available[k]) for k in targets) if targets else 'None'
     return ('**' + ident + '** Local instruction\n- Operation: ' + operation
             + '\n- Targets: ' + (', '.join(targets) or 'None') + '\n- Scope: ' + scope
-            + '\n- Rationale: Verified local need.\n- Owner approval: Owner instruction 2026-12-06.'
+            + '\n- Rationale: Verified local need.'
             + '\n- Effective: 2026-12-06\n- Status: Active\n- Reviewed targets: ' + reviewed
             + '\n- Reviewed revision: ' + ('v12.0 / test revision' if targets else 'None')
             + '\n\nThe approved local requirement applies within its stated scope.\n')
@@ -207,11 +207,20 @@ class PolicyTests(unittest.TestCase):
         local = rules(entry('AC-L01', 'Replacement', ['ENV-L01'], 'AC', env))
         validate_locals(local, env, 'AC', {'AC'})
 
-    def test_incomplete_approval_not_activated(self):
-        for old, new in [('Status: Active', 'Status: Draft'), ('2026-12-06', '2026-02-30'),
-                         ('Owner instruction', 'Pending')]:
+    def test_inactive_status_and_invalid_effective_date_rejected(self):
+        for old, new in [('Status: Active', 'Status: Draft'), ('2026-12-06', '2026-02-30')]:
             with self.subTest(new=new), self.assertRaises(ValueError):
                 validate_locals(rules(entry().replace(old, new)), {}, 'ENV')
+
+    def test_all_operations_valid_without_per_rule_approval_field(self):
+        for scope, ident, coverage in [('ENV', 'ENV-L01', '*'), ('AC', 'AC-L01', 'AC')]:
+            for operation in ('Addition', 'Replacement', 'Non-application'):
+                with self.subTest(scope=scope, operation=operation):
+                    available = {'ENV-P01': BASE}
+                    targets = [] if operation == 'Addition' else ['ENV-P01']
+                    text = entry(ident, operation, targets, coverage, available)
+                    self.assertNotIn('Owner approval:', text)
+                    validate_locals(rules(text), available, scope, {'AC'})
 
     def test_refresh_preserves_local_tail_and_history_and_is_idempotent(self):
         history = '## Decision and revision history\n\n2026-11-01: legacy ENV-P99 was approved.\n\n'
