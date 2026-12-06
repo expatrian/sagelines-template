@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-11-29-R61
+- Last changed: 2026-12-06-R62
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v12.0 / 2026-12-06-R62** (Major)
+2026-12-06. Owner-approved template-origin and local-origin rule separation, final NEVERTHELESS sections, explicit Addition, Replacement and Non-application operations, protected template baselines and source provenance. The approved legacy namespace migration is limited to the source-qualified mappings recorded in each adopting environment; existing business-policy intent and historical citations are preserved. Core identifiers are unchanged. Modules changed: G00, G01, G02. Templates, policy schema, validators, candidate refresh tool, bundle publication gate, audit prompt and regression tests implement the new format. The owner approved the refactoring strategy and its implementation on 2026-12-06; installation evidence and private migration maps remain in the environment.
 
 **v11.30 / 2026-11-29-R61** (Minor)
 Self-integrity audit 34, SIA-01 follow-up. The personal revision check accepts an acknowledgment of a historical sequence break only in a subsequent revision entry, as the personal template specifies. A regression checks the same pair recorded under the original reset entry. No module or personal policy changes.

@@ -2,15 +2,16 @@
 
 - Set: Sagelines
 - Environment revision: E-<YYYY-MM-DD>-01
+- Rule format: nevertheless-1
+- Template repository: https://github.com/expatrian/sagelines-template
+- Template path: starters/Policies.md
+- Template commit: <40-character commit SHA>
+- Template SHA-256: 5576a8070015af5a2f5cc6e255ebe61c2cc7e99f7d6485b2c339f53a89386edb
+- Adoption approval: <owner, actual decision reference and date>
 
-These proposed Complements apply to existing and incoming records in the roots and evidence locations covered by this environment. Record the adopting owner's approval and date here and in ENVLOG.md. For an existing environment use its own revision and available policy identifiers.
+## Template rules
 
-## OVERRIDES
-
-None.
-
-## COMPLEMENTS
-
+<!-- BEGIN TEMPLATE RULES -->
 **ENV-P01** PDF views from verified specimens (G12, G13, G18, G20, G22, G30, G31). When front and back specimens of the same document edition are held, keep three separate PDFs together at the authorized filing location. One shows the front, one the back and one both sides in front-then-back order. The specimens may come from one file or several. Verify the holder or entity, document and edition before pairing. When a single side is held, keep its PDF. Any independent duty to obtain the other side must identify its source. These views support sharing one or both sides as needed.
 
 Preserve issued, signed and certified originals, other source records and historical submission packages. Reuse equivalent verified PDFs and retain evidence links and IDs wherever possible. Use a common descriptive stem and the document type's naming and date rules (G13-06, G13-08, G13-10, G18-04 to G18-07). Keep applicable annotations. Place (Front), (Back) or (Front and Back) before any permitted date suffix, or at the end of an undated stem. Each single-side file must contain only that side, including embedded content. Carry an authentication claim only when the individual file supports it.
@@ -26,5 +27,8 @@ Establish expiry from the document, reliable issuer evidence or explicit owner c
 Use YYYYMMXX, with no separators: YYYY and MM are the invoice's issue year and month, and XX is a two-digit sequential number beginning at 01 for that company's first invoice in that month and resetting to 01 each new month. Before assigning a number, verify the issuer and issue date and inspect its existing invoice records for that month. Continue after the highest number already allocated; do not reuse an issued, voided or reserved number. A replacement draft of the same invoice retains its assigned number. If the records are incomplete or conflicting, the issue date is unknown, or the two-digit sequence would exceed 99, ask the owner before issuing. Do not infer the issue date from an existing invoice number or renumber historical or supplier invoices.
 
 Use the issuing company's verified invoice template. If none is held, use a verified prior invoice from that same company as the visual starting point, retaining its layout, logo, typography and styling while replacing every transaction-specific field. Recheck reusable company and payment details under G14-03. Do not borrow another company's branding or bank details. Deliver the completed invoice as a PDF, visually compare it with the source style and verify its text, amount, dates, number, recipient and payment details. Retain independently required editable sources under G14-08; PDF delivery does not itself authorize deletion. Name the PDF under G13-10 and file it with that issuer's issued invoices. Ask for missing information or resolve conflicting templates instead of inventing details or redesigning the invoice.
+<!-- END TEMPLATE RULES -->
 
-Owner approval and date: <record the adopting owner's actual decision>.
+## NEVERTHELESS
+
+None.

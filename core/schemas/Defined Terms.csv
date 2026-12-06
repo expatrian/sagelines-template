@@ -37,10 +37,11 @@ root bundle,\broot bundles?\b,G00,G00-41,defined,
 governed organization,\bgoverned organizations?\b,G00,G00-41,defined,Listed in the organization register (G10-01)
 organization type,\borganization types?\b,G00,G00-42,defined,
 personal root,\bpersonal roots?\b,G00,G00-41,defined,
-Override,\bOverrides?\b,G00,G00-12,defined,Replacement of expressly identified module rules under G00-13.
-Complement,\bComplements?\b,G00,G00-12,defined,An approved addition alongside the base.
 Role,\bRole\b,G10,G10-01,defined,Relationship to a registered filing group
 None,\bNone\b,G10,G10-01,defined,No filing-group role applies
 Unconfirmed,\bUnconfirmed\b,G10,G10-01,defined,The filing-group relationship is unknown
 records-only run,\brecords-only runs?\b,G32,G32-22,defined,
 standalone audit run,\bstandalone audit runs?\b,G31,G31-01,defined,
+Replacement,\bReplacements?\b,G00,G00-12,defined,An approved substitution of an expressly identified lower-layer rule within its scope.
+Non-application,\bNon-applications?\b,G00,G00-12,defined,An approved suspension of an expressly identified lower-layer rule within its scope.
+Addition,\bAdditions?\b,G00,G00-12,defined,An approved local requirement alongside inherited rules.

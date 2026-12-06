@@ -4,12 +4,12 @@
 - Concern: Root Guide.md, local guides, recording of discretionary choices, and Root Addendum.md
 - Applies to: all roots
 - Set: Sagelines
-- Last changed: 2026-11-26-R50
+- Last changed: 2026-12-06-R62
 - Depends on: G00, G02, G10, G16, G20, G21, G22, G32
 
 ## Scope
 
-This module governs the guides that explain each root's implementation and the addendum that records each root's approved Overrides and Complements. Precedence among guides, addenda and the base is in G00-12 and G00-13. Distribution of the set to roots is in G02.
+This module governs the guides that explain each root's implementation and the addendum that records each root's approved local operations (G00-12). Precedence among guides, addenda and the base is in G00-12 and G00-13. Distribution of the set to roots is in G02.
 
 ## Root and local guides
 
@@ -17,7 +17,7 @@ This module governs the guides that explain each root's implementation and the a
 
 **G01-02** Record every discretionary policy choice in the nearest applicable guide before applying it, so the next agent makes the same decision: Root Guide.md for root-wide choices, a local guide for folder-specific ones. Discretionary choices include whether unused folders are present, annual or monthly grouping, specialized subfolders, flat versus nested matter layouts, registers, shortcuts, template locations, and optional naming or annotation conventions. Record the scope, choice, rationale and date once per rule, not for each routine filing action, and apply the recorded rule to equivalent records.
 
-**G01-03** A local choice cannot depart from the set; a deviation needs an owner-approved Override (G01-07). Where no local choice exists, keep the existing arrangement; for a new collection, use the simplest compliant layout and document it within the authorized scope. If creating a guide is outside scope, propose the choice instead of silently introducing a new policy.
+**G01-03** A local choice cannot depart from the set; a deviation needs an owner-approved Replacement or Non-application (G01-07). Where no local choice exists, keep the existing arrangement; for a new collection, use the simplest compliant layout and document it within the authorized scope. If creating a guide is outside scope, propose the choice instead of silently introducing a new policy.
 
 **G01-04** Each root guide records:
 
@@ -37,17 +37,17 @@ A local guide that cites the set states the current revision in the same way.
 
 ## Root Addendum
 
-**G01-06** Each onboarded root keeps one 90 Agent Records/Guidelines/Root Addendum.md with clearly marked OVERRIDES and COMPLEMENTS sections, even when either says None.
+**G01-06** Each onboarded root keeps one 90 Agent Records/Guidelines/Root Addendum.md with provenance for its imported template-rule block and one final NEVERTHELESS section, even when it says None (G00-48). Decision history and retired identifiers precede that final section.
 
-**G01-07** Each Override replaces expressly identified module rules for that root (G00-13) and records a stable ID, the affected rule identifiers, the replacement rule, rationale, scope, owner approval reference and date, and effective date.
+**G01-07** Each root Replacement or Non-application identifies its target rules, records the fields and reviewed target hashes required by G00-48 and core/schemas/Local Rules.md, and applies only within that root under G00-13. Changing a target requires reconciliation before the local operation is applied (G00-49).
 
-**G01-08** Complements record additional root rules, their scope, rationale and owner approval, without contradicting the base.
+**G01-08** Root Additions record additional root requirements, scope, rationale and owner approval without contradicting inherited rules (G00-12, G00-48). Use the root's local namespace; retain template-origin identifiers in the imported block (G00-23).
 
 **G01-10** Choices that the base expressly delegates, such as a documented folder layout, stay in Root Guide.md or a local guide and need not be promoted to the addendum.
 
 **G01-12** Record the addendum revision and date, its approval status and the set, identified as G00-21 requires, against which it was reviewed; preserve its decision and revision history.
 
-**G01-13** When the base changes, the updating agent reviews affected addenda, reconciles non-substantive references, and reports substantive conflicts for an owner decision instead of silently changing approved intent (G00-14).
+**G01-13** When inherited rules change, review affected addenda and active guide references. Reconcile non-substantive references using source-qualified identifiers, preserve historical citations, and review changed target hashes. Report substantive conflicts for an owner decision instead of silently changing approved intent (G00-14, G00-31, G00-49).
 
 ## Conformance checks
 
@@ -55,7 +55,7 @@ A local guide that cites the set states the current revision in the same way.
 
 **G01-15** Verify the root guide is at 90 Agent Records/Root Guide.md and contains everything G01-04 requires.
 
-**G01-16** Verify the addendum's two marked sections and owner approvals (G01-06 to G01-08), its base-review revision (G01-12) and its precedence reconciliation (G01-13).
+**G01-16** Verify the addendum's provenance, final NEVERTHELESS section, rule namespaces, target hashes and owner approvals (G01-06 to G01-08), its base-review revision (G01-12) and its precedence reconciliation (G01-13).
 
 ## Retired identifiers
 

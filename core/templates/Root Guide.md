@@ -32,3 +32,7 @@ Intake follows G20-01 to G20-07, the end-of-run improvement review G32-10, prece
 ## Reconciliation history
 
 <Dated entries, one per reconciled revision.>
+
+## NEVERTHELESS
+
+None here. Record approved local rules only in this root's Root Addendum.md under G00-48; this file records configuration or implementation choices.

@@ -81,3 +81,7 @@ Jurisdiction keys (G17-04). For a number key, leave Values blank for an unrestri
 
 | ID | Jurisdiction | Authority | Obligation | Role | Period type | Trigger events | Reads | Condition | Due-date rule | Lead time | Evidence | Source | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+## NEVERTHELESS
+
+None here. Record approved local rules only in Policies.md under G00-48; this file records configuration or implementation choices.

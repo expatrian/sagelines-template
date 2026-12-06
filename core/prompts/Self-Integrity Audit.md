@@ -23,7 +23,7 @@ The owner may set narrower or wider limits when starting the audit (G00-39). If 
 
 The default scope is the core: every file G00-25 and core/README.md list. The owner may add the following when starting the audit:
 
-- env/config, to check the environment against the core (Overrides and Complements that cite retired or changed rules, policies that restate rules, register columns the core no longer defines);
+- env/config, to check the environment against the core (NEVERTHELESS operations with retired, missing or changed targets, incorrect provenance or namespace collisions, policies that restate rules, register columns the core no longer defines);
 - one or more Personal.md files, by root tag;
 - prior run evidence in env/data/Runs, which you read in any case for earlier self-integrity audits and reviews (step 2).
 
@@ -48,6 +48,8 @@ Work in this order. Read everything in scope in full. The core is small enough t
 - core/README.md, its tool usage lines and the tools' own docstrings agree with each other and with the rules they implement;
 - every claim in the last ten G99 entries is true of the current text (a log entry that says a rule was changed, where the rule reads otherwise, is a finding);
 - schemas and templates use the columns, field names and filenames the rules require;
+- imported policy identifiers and protected blocks match their pinned source; local rules have one canonical home, explicit operations and reviewed target hashes (G00-48, G00-49);
+- active citations follow the source-qualified migration map while historical citations remain unchanged (G00-31);
 - defined terms in core/schemas/Defined Terms.csv are used in the sense defined, and terms used as if defined are in the file.
 
 **4. Drift.** Test the set against what it says it is. Use G00-01, G00-03 to G00-10, G00-33, G00-34 and G00-36 as the yardstick:

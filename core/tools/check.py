@@ -11,6 +11,7 @@ from urllib.parse import urlparse, parse_qs
 from fractions import Fraction
 from math import floor
 from build_bundle import core_release, environment_release, part_revision
+from policy_model import validate as validate_policies, active_text
 from calendar_eval import COMPARE, comparison, validate_period, validate_status, validate_triggers, verification_date, decimal_value
 
 HR = re.compile(r'^\s*([-*_])\s*(\1\s*){2,}$')
@@ -228,13 +229,17 @@ def main(core, env=None):
             for i, line in enumerate(t.splitlines(), 1):
                 if HR.match(line):
                     problems.append(f'{n}:{i} horizontal rule')
-            for x in re.findall(r'^\*\*(ENV-P?\d\d)\*\*', t, re.M):
+            for x in re.findall(r'^\*\*(ENV-(?:[PL])?\d{2,})\*\*', t, re.M):
                 if x in envids:
                     problems.append('duplicate ' + x)
                 envids[x] = n
             if not os.path.basename(f).startswith('Root Addendum') and os.path.basename(f) != 'ENVLOG.md':
-                refs += [(n, r) for r in CITE.findall(t)]
+                refs += [(n, r) for r in CITE.findall(active_text(t))]
     if env:
+        try:
+            validate_policies(core, env)
+        except (OSError, ValueError) as error:
+            problems.append(f'Policies: {error}')
         envmd = os.path.join(env, 'Environment.md')
         missing_files = {name for name in ('Environment.md', 'Policies.md', 'Roots.md', 'ENVLOG.md')
                          if not os.path.isfile(os.path.join(env, name))}

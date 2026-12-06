@@ -23,3 +23,7 @@ Append dated decisions in publication order. If a historical sequence break is e
 
 **P-<YYYY-MM-DD>-01**
 <YYYY-MM-DD>. <Summary.> Owner approval: <date and reference>.
+
+## NEVERTHELESS
+
+None here. Record approved local rules only in this personal root's Root Addendum.md under G00-48; this file records configuration or implementation choices.

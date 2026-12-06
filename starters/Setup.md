@@ -38,3 +38,11 @@ python3 -B core/tools/build_bundle.py core env/config <personal-ids.json> <perso
 ```
 
 A successful validator run checks the files supplied to it. Complete the Drive readbacks before calling onboarding complete. Independently required retention periods, compliance obligations and cross-account copying permissions require the new owner's own evidence or authorization.
+
+## Preserve provenance and local rules
+
+Keep ENV-P01, ENV-P02 and ENV-P03 exactly as the starter assigns them. Existing local policies must never take those identifiers. Adopt imported text unchanged; put local policies in ENV-L entries in the final NEVERTHELESS section. Root entries use the actual root tag and -L sequence in Root Addendum.md. Operations and precedence follow G00-12, G00-13 and G00-48. Existing installations must reconcile legacy collisions through an approved source-qualified migration before upgrading.
+
+The preparation tool records the source commit when it is run from a Git checkout. For a ZIP distribution supply --source-commit with the verified 40-character commit SHA. A draft without this information remains incomplete. Confirm every Template repository, path, commit and SHA-256 against its source and record actual adoption approval before activation. A populated configuration value is not a local override.
+
+For later updates use the candidate refresh command in core/README.md. Never recopy a starter over an installed file. Preserve the final local section, history and stable IDs, reconcile removed or changed targets, run check.py plus policy_model.py for each root, and complete the full Drive readbacks.

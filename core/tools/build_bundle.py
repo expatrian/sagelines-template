@@ -12,6 +12,7 @@ so each part's hash is the hash of the master's bytes. The output must be separa
 import hashlib, json, os, re, sys
 from pathlib import Path
 from datetime import date, datetime, timezone
+from policy_model import validate as validate_policies
 
 
 def sha(t):
@@ -189,6 +190,7 @@ def core_parts(core):
 
 def build(core, env, ids, generated_by='Sagelines build_bundle.py', masters='', personal=None):
     try:
+        validate_policies(core, env)
         parts = core_parts(core)
         readme = (Path(core) / 'README.md').read_text(encoding='utf-8')
         changelog = next(text for tag, _, text, _ in parts if tag == 'G99')

@@ -119,6 +119,8 @@ class ValidatorTests(unittest.TestCase):
         env = env.replace(header, '\n'.join([header, *orgs]), 1)
         for name in ('Environment.md', 'Policies.md', 'ENVLOG.md'):
             source = env if name == 'Environment.md' else (CORE / 'templates' / name).read_text(encoding='utf-8')
+            if name == 'Policies.md':
+                source = source.replace('<template repository URL>', 'https://example.org/templates').replace('<40-character commit SHA>', 'a' * 40).replace('<owner, actual decision reference and date>', 'Test owner decision 2026-01-15')
             (self.folder / name).write_text(source.replace('E-<YYYY-MM-DD>-01', 'E-2026-01-15-01'), encoding='utf-8')
         template = (CORE / 'templates' / 'Roots.md').read_text(encoding='utf-8')
         template = template.replace('E-<YYYY-MM-DD>-01', 'E-2026-01-15-01')
@@ -134,7 +136,7 @@ class ValidatorTests(unittest.TestCase):
                     row('B', 'organization', org_account), row('P', 'personal', personal_account)]
             for order in (rows, list(reversed(rows))):
                 with self.subTest(account=personal_account, first=order[0]):
-                    (self.folder / 'Roots.md').write_text(template + '\n'.join(order) + '\n', encoding='utf-8')
+                    (self.folder / 'Roots.md').write_text(template.replace('## NEVERTHELESS', '\n'.join(order) + '\n\n## NEVERTHELESS'), encoding='utf-8')
                     result = subprocess.run([sys.executable, '-B', str(CORE / 'tools/check.py'), str(CORE),
                                              str(self.folder)], capture_output=True, text=True)
                     self.assertEqual(result.returncode, int(expect_error), result.stdout + result.stderr)

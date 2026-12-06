@@ -4,7 +4,7 @@
 - Concern: How the masters reach each root: bundles, manifests, synchronization checkpoints and the distribution register
 - Applies to: all roots
 - Set: Sagelines
-- Last changed: 2026-11-29-R58
+- Last changed: 2026-12-06-R62
 - Depends on: G00, G01
 
 ## Scope
@@ -23,7 +23,7 @@ This module governs the generated copies of the set that onboarded roots hold an
 
 **G02-06** Before each run, the executing agent compares the bundle manifest with the current core and configuration masters, regenerates a stale bundle in place, and records the check. Compare full text by hash, not a version or revision label; never infer freshness from the version, filenames or a previous run.
 
-**G02-07** After generating a bundle, recheck the masters for concurrent edits and regenerate if a master changed; then verify the destination's content, file ID and path.
+**G02-07** Before building, validate environment policy provenance, namespaces and operations under G00-48 and G00-49; before marking a destination current, validate its addendum and reconcile its guides under G01-13. After generating a bundle, recheck the masters for concurrent edits and regenerate if a master changed; then verify the destination's complete content, file ID and path. A partial rollout records each destination separately and does not permit work under an unverified mixture of revisions.
 
 **G02-08** Roots.md holds the distribution register of onboarded roots (ENV-09), with kind, account, Guidelines-folder and guide links and, for a personal root, the Personal.md link. Onboarding adds a destination; retiring one needs an explicit owner decision.
 

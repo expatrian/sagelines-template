@@ -11,3 +11,7 @@ The root register of this environment (G00-41, G02-08). No bundle carries this f
 
 | Tag | Kind | Account | Guidelines folder | Root Guide | Personal.md |
 |---|---|---|---|---|---|
+
+## NEVERTHELESS
+
+None here. Record approved local rules only in Policies.md under G00-48; this file records configuration or implementation choices.

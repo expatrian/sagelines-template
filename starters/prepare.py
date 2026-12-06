@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import subprocess
+import hashlib
 
 HERE = Path(__file__).resolve().parent
 CORE = HERE.parent / 'core'
@@ -44,7 +46,16 @@ def prepare_root(parent, kind, templates):
     shutil.copyfile(templates / 'Root Addendum.md', guidelines / 'Root Addendum.md')
 
 
-def prepare(mode, destination):
+def prepare(mode, destination, source_commit=None):
+    if source_commit is None:
+        result = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=HERE.parent, capture_output=True, text=True)
+        source_commit = result.stdout.strip() if result.returncode == 0 else None
+        if source_commit:
+            dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'core', 'starters'], cwd=HERE.parent, capture_output=True, text=True)
+            if dirty.returncode != 0 or dirty.stdout.strip():
+                source_commit = None  # An unpublished working copy is not pinned provenance.
+    if source_commit is not None and not re.fullmatch(r'[0-9a-f]{40}', source_commit):
+        raise ValueError('source commit must be a 40-character Git SHA')
     destination = destination.expanduser().resolve()
     if destination.is_relative_to(HERE.parent):
         raise ValueError('Choose an output directory outside the template checkout.')
@@ -70,6 +81,11 @@ def prepare(mode, destination):
             shutil.copyfile(CORE / 'schemas/Company Facts.csv', data / 'Company Facts.csv')
         for kind in (('Personal', 'Company') if mode == 'both' else (mode.title(),)):
             prepare_root(stage, kind, templates)
+        if source_commit:
+            policies = [config / 'Policies.md', *stage.glob('*/90 Agent Records/Guidelines/Root Addendum.md')]
+            for policy in policies:
+                text = policy.read_text(encoding='utf-8').replace('<40-character commit SHA>', source_commit).replace('<template repository URL>', 'https://github.com/expatrian/sagelines-template')
+                put(policy, text)
         # Claim the new name only after generation succeeds. Never remove an existing directory.
         destination.mkdir()
         for part in stage.iterdir():
@@ -81,9 +97,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('personal', 'company', 'both'))
     parser.add_argument('output', type=Path, help='a new private directory outside this repository')
+    parser.add_argument('--source-commit', help='verified source commit when using a ZIP distribution')
     args = parser.parse_args()
     try:
-        prepare(args.mode, args.output)
+        prepare(args.mode, args.output, args.source_commit)
     except (OSError, ValueError) as error:
         parser.exit(1, f'Cannot prepare draft: {error}\n')
     print('Draft created. Complete the Drive setup and verification in starters/Setup.md.')
