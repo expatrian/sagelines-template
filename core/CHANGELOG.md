@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-12-06-R64
+- Last changed: 2026-12-06-R65
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v12.3 / 2026-12-06-R65** (Minor)
+2026-12-06. Fixes local-policy retirement parsing identified in Self-Integrity Audit 37 (SIA-01). Fenced historical examples are ignored when locating the live Retired identifiers section; multiple live sections are rejected. Regression coverage exercises environment and root policies, backtick and tilde fences, quotation placement, false acceptance and false rejection, refresh preservation and idempotence, the full checker and the bundle publication gate. Tools changed: policy_model.py. Tests changed: test_policies.py. No rule text or policy substance changes.
 
 **v12.2 / 2026-12-06-R64** (Minor)
 2026-12-06. Removes the Owner approval attribute from active local-rule metadata and its schema example, along with the requirement to repeat that attribute in environment and personal revision entries. The validator checks effective dates independently. Regression coverage accepts Addition, Replacement and Non-application entries without the removed field at both local layers. Modules changed: G00 and G01. Authorization authority, precedence, rule identifiers, policy substance and historical records are unchanged.

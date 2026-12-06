@@ -160,8 +160,13 @@ def parse_document(text, scope='ENV'):
     outside = active_text(before[:start - len(BEGIN)] + before[stop + len(END):])
     if rules(outside):
         raise ValueError('policy rules appear outside the protected block or NEVERTHELESS')
-    retired_section = re.search(r'^## Retired identifiers\n(.*?)(?=^## |\Z)', before, re.M | re.S)
-    retired = set(re.findall(r'^\| ([A-Za-z][A-Za-z0-9-]*-L\d{2,}) \|', retired_section[1], re.M)) if retired_section else set()
+    # Historical quotations are inert; active_text also removes the live table.
+    retired_sections = list(re.finditer(r'^## Retired identifiers\n(.*?)(?=^## |\Z)',
+                                        mask_fences(before), re.M | re.S))
+    if len(retired_sections) > 1:
+        raise ValueError('requires at most one live Retired identifiers section')
+    retired = set(re.findall(r'^\| ([A-Za-z][A-Za-z0-9-]*-L\d{2,}) \|',
+                             retired_sections[0][1], re.M)) if retired_sections else set()
     if retired.intersection(local):
         raise ValueError('retired local identifier reused: ' + ', '.join(sorted(retired.intersection(local))))
     return inherited, local

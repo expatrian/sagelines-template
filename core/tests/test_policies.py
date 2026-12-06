@@ -10,6 +10,7 @@ sys.path.insert(0, str(CORE / 'tools'))
 from policy_model import (BEGIN, END, TAIL, parse_document, sha, template_block,
                           validate_locals, active_text, validate, rules)
 from update_policies import refresh
+from build_bundle import build, core_parts
 
 COMMIT = 'a' * 40
 REPO = 'https://example.org/owner/templates'
@@ -37,6 +38,94 @@ def entry(ident='ENV-L01', operation='Addition', targets=None, scope='*', availa
 
 
 class PolicyTests(unittest.TestCase):
+    def retirement_history(self, scope, fence, position, reuse):
+        def table(ident):
+            return ('## Retired identifiers\n\n| Identifier | Successor |\n|---|---|\n'
+                    '| ' + ident + ' | Retired. |\n\n')
+        quoted_id, live_id = (scope + '-L99', scope + '-L01') if reuse else (scope + '-L01', scope + '-L99')
+        quotation = ('## Decision and revision history\n\nRejected illustrative draft; never adopted.\n\n'
+                     + fence + 'text\n' + table(quoted_id) + fence + '\n\n')
+        local = entry(scope + '-L01', scope='*' if scope == 'ENV' else scope)
+        block = BASE if scope == 'ENV' else 'None.\n'
+        text = document(block, local, history=table(live_id), scope=scope)
+        anchor = '## Template rules' if position == 'before' else '## Retired identifiers'
+        return text.replace(anchor, quotation + anchor, 1), quotation
+
+    def test_retirement_history_and_refresh(self):
+        for scope in ('ENV', 'AC'):
+            for fence in ('```', '~~~~'):
+                for position in ('before', 'after'):
+                    for reuse in (False, True):
+                        with self.subTest(scope=scope, fence=fence, position=position, reuse=reuse):
+                            text, quotation = self.retirement_history(scope, fence, position, reuse)
+                            block = BASE + '\n**ENV-P02** New imported duty.\n' if scope == 'ENV' else 'None.\n'
+                            proposed = document(block, scope=scope)
+                            if reuse:
+                                with self.assertRaisesRegex(ValueError, 'retired local identifier reused'):
+                                    parse_document(text, scope)
+                                with self.assertRaisesRegex(ValueError, 'retired local identifier reused'):
+                                    refresh(text, proposed, sha(text), REPO, 'policies.md', 'b' * 40)
+                            else:
+                                parse_document(text, scope)
+                                updated = refresh(text, proposed, sha(text), REPO, 'policies.md', 'b' * 40)
+                                self.assertIn(quotation, updated)
+                                self.assertEqual(updated.rsplit(TAIL, 1)[1], text.rsplit(TAIL, 1)[1])
+                                parse_document(updated, scope)
+                                self.assertEqual(refresh(updated, proposed, sha(updated), REPO,
+                                                         'policies.md', 'b' * 40), updated)
+
+    def test_multiple_live_retirement_sections_rejected(self):
+        for scope in ('ENV', 'AC'):
+            for fence in ('```', '~~~~'):
+                with self.subTest(scope=scope, fence=fence):
+                    text, _ = self.retirement_history(scope, fence, 'before', False)
+                    text = text.replace(TAIL, '## Retired identifiers\n\n| Identifier | Successor |\n'
+                                        '|---|---|\n| ' + scope + '-L98 | Retired. |\n\n' + TAIL, 1)
+                    with self.assertRaisesRegex(ValueError, 'at most one live Retired identifiers'):
+                        parse_document(text, scope)
+
+    def test_retirement_history_full_checker_and_bundle_gate(self):
+        ids = {name: 'test-' + tag for tag, name, _, _ in core_parts(CORE)}
+        ids.update({'Environment.md': 'test-environment', 'Policies.md': 'test-policies'})
+        for fence in ('```', '~~~~'):
+            for position in ('before', 'after'):
+                for reuse in (False, True):
+                    with self.subTest(fence=fence, position=position, reuse=reuse), tempfile.TemporaryDirectory() as d:
+                        folder = Path(d)
+                        text, _ = self.retirement_history('ENV', fence, position, reuse)
+                        self.checker_fixture(folder, text)
+                        result = self.run_checker(folder)
+                        self.assertEqual(result.returncode, int(reuse), result.stdout + result.stderr)
+                        if reuse:
+                            self.assertIn('retired local identifier reused', result.stdout)
+                            with self.assertRaisesRegex(ValueError, 'retired local identifier reused'):
+                                validate(CORE, folder)
+                            with self.assertRaisesRegex(SystemExit, 'retired local identifier reused'):
+                                build(CORE, folder, ids, masters='https://example.org/masters')
+                        else:
+                            validate(CORE, folder)
+                            bundle = build(CORE, folder, ids, masters='https://example.org/masters')
+                            self.assertIn((folder / 'Policies.md').read_text(), bundle)
+
+    def test_retirement_history_full_root_validation(self):
+        for fence in ('```', '~~~~'):
+            for position in ('before', 'after'):
+                for reuse in (False, True):
+                    with self.subTest(fence=fence, position=position, reuse=reuse), tempfile.TemporaryDirectory() as d:
+                        folder = Path(d)
+                        self.checker_fixture(folder, document())
+                        roots = folder / 'Roots.md'
+                        roots.write_text(roots.read_text().replace('## NEVERTHELESS',
+                                         '| AC | organization | test | folder | guide | |\n\n## NEVERTHELESS'))
+                        addendum = folder / 'Root Addendum.md'
+                        text, _ = self.retirement_history('AC', fence, position, reuse)
+                        addendum.write_text(text)
+                        if reuse:
+                            with self.assertRaisesRegex(ValueError, 'retired local identifier reused'):
+                                validate(CORE, folder, addendum, 'AC')
+                        else:
+                            validate(CORE, folder, addendum, 'AC')
+
     def test_refresh_quoted_prior_document_before_and_after_active_block(self):
         for fence in ('```', '~~~~'):
             for position in ('before', 'after'):
