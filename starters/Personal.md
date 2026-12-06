@@ -4,6 +4,6 @@ Use this starter for records you hold personally. It includes a root guide, an a
 
 Copy this prompt into your assistant:
 
-> Set up Sagelines Personal from https://github.com/expatrian/sagelines-template using starters/Setup.md. Ask for my filing name, a short root tag, time zone and the personal Drive account and location I want to use. Show me the proposed folders and the two starter policies. Use my answers and my Drive's actual file IDs to create and verify my own environment once I approve the scope. Leave existing documents in place during setup.
+> Set up Sagelines Personal from https://github.com/expatrian/sagelines-template using starters/Setup.md. Ask for my filing name, a short root tag, time zone and the personal Drive account and location I want to use. Show me the proposed folders and the applicable starter policies. Use my answers and my Drive's actual file IDs to create and verify my own environment once I approve the scope. Leave existing documents in place during setup.
 
 [Setup instructions](Setup.md) · [Starter policies](Policies.md)
