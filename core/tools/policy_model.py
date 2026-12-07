@@ -46,15 +46,71 @@ def read(path):
         return stream.read()
 
 
+def sections(masked):
+    """Yield normalized level-two headings and offsets in fence-masked text."""
+    marks = list(re.finditer(r'^ {0,3}##[ \t]+([^\r\n]*)(?:\r?\n|\Z)', masked, re.M))
+    for index, mark in enumerate(marks):
+        name = re.sub(r'[ \t]+#+[ \t]*$', '', mark[1]).strip()
+        stop = marks[index + 1].start() if index + 1 < len(marks) else len(masked)
+        yield name, mark.start(), mark.end(), stop
+
+
 def active_text(text):
     """Exclude explicitly historical sections without losing a later local tail."""
-    parts = re.split(r'(^## [^\r\n]+\r?\n)', mask_fences(text), flags=re.M)
-    out = [parts[0]]
-    for i in range(1, len(parts), 2):
-        heading = parts[i][3:].strip()
+    masked = mask_fences(text)
+    spans = list(sections(masked))
+    out = [masked[:spans[0][1]] if spans else masked]
+    for heading, start, _, stop in spans:
         if heading not in HISTORY:
-            out.extend(parts[i:i + 2])
+            out.append(masked[start:stop])
     return ''.join(out)
+
+
+def table_cells(line):
+    """Split unescaped pipes, preserving text and allowing optional outer pipes."""
+    cells, start, escaped = [], 0, False
+    line = line.strip()
+    for index, char in enumerate(line):
+        if char == '|' and not escaped:
+            cells.append(line[start:index].strip())
+            start = index + 1
+        escaped = char == '\\' and not escaped
+    cells.append(line[start:].strip())
+    if line.startswith('|'):
+        cells.pop(0)
+    if start == len(line) and line.endswith('|'):
+        cells.pop()
+    return cells
+
+
+def retired_identifiers(text, scope):
+    """Validate every live retirement row; never silently discard an unknown row."""
+    masked = mask_fences(text)
+    tables = [(start, stop) for name, _, start, stop in sections(masked)
+              if name == 'Retired identifiers']
+    if len(tables) > 1:
+        raise ValueError('requires at most one live Retired identifiers section')
+    if not tables:
+        return set()
+    start, stop = tables[0]
+    lines = masked[start:stop].strip().splitlines()
+    if len(lines) < 2 or table_cells(lines[0]) != ['Identifier', 'Successor']:
+        raise ValueError('Retired identifiers requires an Identifier/Successor table')
+    separator = table_cells(lines[1])
+    if len(separator) != 2 or not all(re.fullmatch(r':?-{3,}:?', cell) for cell in separator):
+        raise ValueError('Retired identifiers has an invalid table separator')
+    retired = set()
+    for number, line in enumerate(lines[2:], 1):
+        cells = table_cells(line)
+        if len(cells) != 2 or not all(cells):
+            raise ValueError(f'Retired identifiers row {number}: expected identifier and successor or reason')
+        ident, _ = cells
+        if not re.fullmatch(re.escape(scope) + r'-L\d{2,}', ident):
+            raise ValueError(f'Retired identifiers row {number}: invalid local namespace {ident!r}')
+        if ident in retired:
+            raise ValueError(f'Retired identifiers row {number}: duplicate identifier {ident}')
+        retired.add(ident)
+    return retired
 
 
 def fields(text):
@@ -160,13 +216,7 @@ def parse_document(text, scope='ENV'):
     outside = active_text(before[:start - len(BEGIN)] + before[stop + len(END):])
     if rules(outside):
         raise ValueError('policy rules appear outside the protected block or NEVERTHELESS')
-    # Historical quotations are inert; active_text also removes the live table.
-    retired_sections = list(re.finditer(r'^## Retired identifiers\n(.*?)(?=^## |\Z)',
-                                        mask_fences(before), re.M | re.S))
-    if len(retired_sections) > 1:
-        raise ValueError('requires at most one live Retired identifiers section')
-    retired = set(re.findall(r'^\| ([A-Za-z][A-Za-z0-9-]*-L\d{2,}) \|',
-                             retired_sections[0][1], re.M)) if retired_sections else set()
+    retired = retired_identifiers(before, scope)
     if retired.intersection(local):
         raise ValueError('retired local identifier reused: ' + ', '.join(sorted(retired.intersection(local))))
     return inherited, local

@@ -3,7 +3,7 @@
 - Module: G99
 - Concern: Append-only revision log of the core
 - Set: Sagelines
-- Last changed: 2026-12-06-R65
+- Last changed: 2026-12-07-R66
 - Depends on: G00
 
 ## Scope
@@ -11,6 +11,9 @@
 This log records every publication of the core under G00-19. Environment revisions are recorded in the environment's ENVLOG.md (G00-35), not here. Entries before v2.0 described a single combined set that also held one owner's environment; they are kept in that environment's History and are not reproduced in the core.
 
 ## Entries
+
+**v12.4 / 2026-12-07-R66** (Minor)
+2026-12-07. Fixes local-policy retirement parsing identified in Self-Integrity Audit 39 (SIA-01). Live retirement tables now accept ordinary Markdown whitespace and optional outer pipes without losing identifiers. Normalized headings are shared by retirement parsing and active-citation filtering; fenced history remains inert. Malformed headers, separators or rows, missing successors or reasons, duplicate retired IDs and wrong local namespaces fail explicitly. Regression coverage exercises environment and root policies, valid formatting, retired-ID reuse, malformed tables, quoted history, refresh preservation and idempotence, the full checker and the bundle publication gate. Tools changed: policy_model.py. Tests changed: test_policies.py. No rule text or policy substance changes.
 
 **v12.3 / 2026-12-06-R65** (Minor)
 2026-12-06. Fixes local-policy retirement parsing identified in Self-Integrity Audit 37 (SIA-01). Fenced historical examples are ignored when locating the live Retired identifiers section; multiple live sections are rejected. Regression coverage exercises environment and root policies, backtick and tilde fences, quotation placement, false acceptance and false rejection, refresh preservation and idempotence, the full checker and the bundle publication gate. Tools changed: policy_model.py. Tests changed: test_policies.py. No rule text or policy substance changes.

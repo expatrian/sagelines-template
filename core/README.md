@@ -2,7 +2,7 @@
 
 Sagelines (in full, the Drive Organization Guidelines) is a rule set for keeping the Google Drive records of a group of organizations, and of their owner's personal root, organized, consistently named and auditable by AI agents and people alike. It works like an operating system for a filing structure: a fixed core of rules, and an environment that describes one owner's organizations, accounts and policies (G00-33).
 
-Current core: Sagelines v12.3, revision 2026-12-06-R65.
+Current core: Sagelines v12.4, revision 2026-12-07-R66.
 
 ## Layout
 

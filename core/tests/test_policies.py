@@ -38,6 +38,102 @@ def entry(ident='ENV-L01', operation='Addition', targets=None, scope='*', availa
 
 
 class PolicyTests(unittest.TestCase):
+    def assert_policy_gates(self, text, scope, diagnostic=None):
+        """Exercise the consumers, not just the row parser."""
+        calls = [lambda: parse_document(text, scope),
+                 lambda: refresh(text, document(BASE if scope == 'ENV' else 'None.\n', scope=scope),
+                                 sha(text), REPO, 'policies.md', COMMIT)]
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            self.checker_fixture(folder, text if scope == 'ENV' else document())
+            if scope == 'ENV':
+                calls.append(lambda: validate(CORE, folder))
+                ids = {name: 'test-' + tag for tag, name, _, _ in core_parts(CORE)}
+                ids.update({'Environment.md': 'test-env', 'Policies.md': 'test-policy'})
+                calls.append(lambda: build(CORE, folder, ids, masters='https://example.org/masters'))
+                checked = self.run_checker(folder)
+                self.assertEqual(checked.returncode, int(diagnostic is not None), checked.stdout + checked.stderr)
+                if diagnostic:
+                    self.assertIn(diagnostic, checked.stdout)
+            else:
+                roots = folder / 'Roots.md'
+                roots.write_text(roots.read_text().replace('## NEVERTHELESS',
+                                 '| AC | organization | test | folder | guide | |\n\n## NEVERTHELESS'))
+                addendum = folder / 'Root Addendum.md'
+                addendum.write_text(text)
+                calls.append(lambda: validate(CORE, folder, addendum, scope))
+            for call in calls:
+                if diagnostic:
+                    with self.assertRaisesRegex((ValueError, SystemExit), diagnostic):
+                        call()
+                else:
+                    call()
+
+    def test_retirement_table_formatting_at_all_gates(self):
+        rows = ('| {id} | Retired. |', '|{id}|Retired.|', '|  {id}  | Retired. |',
+                '|\t{id}\t|Retired.|', '{id} | Retired.')
+        headings = ('## Retired identifiers', '## Retired identifiers  ',
+                    '  ##\tRetired identifiers\t', '## Retired identifiers ##')
+        for scope in ('ENV', 'AC'):
+            local = entry(scope + '-L01', scope='*' if scope == 'ENV' else scope)
+            for row in rows:
+                for heading in headings:
+                    for reuse in (False, True):
+                        with self.subTest(scope=scope, row=row, heading=heading, reuse=reuse):
+                            retired = scope + ('-L01' if reuse else '-L99')
+                            history = heading + '\n\n| Identifier | Successor |\n|---|---|\n'
+                            history += row.format(id=retired) + '\n\n'
+                            text = document(BASE if scope == 'ENV' else 'None.\n', local, history, scope)
+                            self.assert_policy_gates(text, scope, 'retired local identifier reused' if reuse else None)
+
+    def test_malformed_retirement_tables_fail_at_all_gates(self):
+        header = '| Identifier | Successor |\n|---|---|\n'
+        for scope in ('ENV', 'AC'):
+            ident = scope + '-L99'
+            good = '| ' + ident + ' | Retired. |\n'
+            cases = ['', 'None.\n', '|Identifier|Reason|\n|---|---|\n' + good,
+                     '|Identifier|Successor|\n|-|---|\n' + good,
+                     header + ident + '\n', header + '|' + ident + '||\n',
+                     header + '|' + ident + '|Retired.|extra|\n',
+                     header + '|WRONG-L99|Retired.|\n', header + good + good,
+                     header + good + '\n' + '| ' + scope + '-L98 | Retired. |\n',
+                     header + '| ' + scope + '-P99 | Retired. |\n',
+                     header + good + 'unparsed retirement prose\n']
+            for table in cases:
+                with self.subTest(scope=scope, table=table):
+                    text = document(BASE if scope == 'ENV' else 'None.\n',
+                                    entry(scope + '-L01', scope='*' if scope == 'ENV' else scope),
+                                    '## Retired identifiers\n\n' + table + '\n', scope)
+                    self.assert_policy_gates(text, scope, 'Retired identifiers')
+
+    def test_retirement_headers_empty_tables_and_escaped_pipes(self):
+        for scope in ('ENV', 'AC'):
+            for header in ('Identifier | Successor\n:--- | ---:\n',
+                           '|Identifier|Successor|\n|---|---|\n'):
+                for row in ('', scope + '-L99 | Retired; preserve \\| in reason.\n'):
+                    with self.subTest(scope=scope, header=header, row=row):
+                        text = document(BASE if scope == 'ENV' else 'None.\n',
+                                        history='## Retired identifiers\n\n' + header + row + '\n', scope=scope)
+                        self.assert_policy_gates(text, scope)
+
+    def test_formatted_duplicate_sections_and_historical_sections(self):
+        for scope in ('ENV', 'AC'):
+            local = entry(scope + '-L01', scope='*' if scope == 'ENV' else scope)
+            table = '## Retired identifiers ##\n\nIdentifier|Successor\n---|---\n' + scope + '-L99|Retired.\n\n'
+            quoted = table.replace('-L99', '-L01')
+            history = '## Decision and revision history ##\n\n~~~~text\n' + quoted + '~~~~\n\n'
+            text = document(BASE if scope == 'ENV' else 'None.\n', local, history + table, scope)
+            self.assert_policy_gates(text, scope)
+            self.assertNotIn(scope + '-L99', active_text(text))
+            updated = refresh(text, document(BASE if scope == 'ENV' else 'None.\n', scope=scope),
+                              sha(text), REPO, 'policies.md', 'b' * 40)
+            self.assertIn(history + table, updated)
+            self.assertEqual(updated.rsplit(TAIL, 1)[1], text.rsplit(TAIL, 1)[1])
+            self.assertEqual(refresh(updated, document(BASE if scope == 'ENV' else 'None.\n', scope=scope),
+                                     sha(updated), REPO, 'policies.md', 'b' * 40), updated)
+            self.assert_policy_gates(text.replace(TAIL, table + TAIL), scope,
+                                     'at most one live Retired identifiers')
+
     def retirement_history(self, scope, fence, position, reuse):
         def table(ident):
             return ('## Retired identifiers\n\n| Identifier | Successor |\n|---|---|\n'
